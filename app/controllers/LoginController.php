@@ -4,7 +4,6 @@ require_once dirname(__DIR__) . '/models/UserModel.php';
 
 class LoginController extends Controller
 {
-    // role_id => route (CHANGE the ids to match your roles table)
     private const DASHBOARDS = [
         1 => '/admin',
         2 => '/instructor',
@@ -13,7 +12,6 @@ class LoginController extends Controller
 
     public function index()
     {
-        // Already logged in? Skip the form.
         if (!empty($_SESSION['role_id'])) {
             $this->redirectToDashboard((int) $_SESSION['role_id']);
         }
@@ -52,8 +50,9 @@ class LoginController extends Controller
 
         session_regenerate_id(true);
 
-        $_SESSION['user_id'] = (int) $user['users_id'];
-        $_SESSION['role_id'] = (int) $user['role_id'];
+        $_SESSION['user_id']   = (int) $user['users_id'];
+        $_SESSION['role_id']   = (int) $user['role_id'];
+        $_SESSION['user_name'] = $email;
 
         $this->redirectToDashboard((int) $user['role_id']);
     }

@@ -1,7 +1,6 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
 $base = '../'; $pageTitle = 'Admin Dashboard'; $active = 'dashboard';
-require_role('admin', $base);
 $user = current_user();
 $recent = array_slice($INSTRUCTORS, -3, 3, true);
 admin_header($pageTitle, $active, $base);
@@ -21,16 +20,16 @@ admin_header($pageTitle, $active, $base);
   <section class="card">
     <h2>Quick actions</h2>
     <div class="quick">
-      <a class="btn btn-navy btn-sm" href="modules.php"><?= icon('plus') ?> New module</a>
-      <a class="btn btn-navy btn-sm" href="instructor-form.php"><?= icon('plus') ?> Add instructor</a>
-      <a class="btn btn-ghost btn-sm" href="tiers.php">Manage tiers</a>
-      <a class="btn btn-ghost btn-sm" href="instructors.php">Find an instructor</a>
+      <a class="btn btn-navy btn-sm" href="/my-app/public/module"><?= icon('plus') ?> New module</a>
+      <a class="btn btn-navy btn-sm" href="/my-app/public/admin-instructor/create"><?= icon('plus') ?> Add instructor</a>
+      <a class="btn btn-ghost btn-sm" href="/my-app/public/tier">Manage tiers</a>
+      <a class="btn btn-ghost btn-sm" href="/my-app/public/admin-instructor">Find an instructor</a>
     </div>
   </section>
 
   <section class="card">
     <h2>Recently added instructors</h2>
-    <p style="margin:0 0 .6rem;color:var(--muted);font-size:.92rem">To edit or delete, open <a href="instructors.php">Instructors</a>.</p>
+    <p style="margin:0 0 .6rem;color:var(--muted);font-size:.92rem">To edit or delete, open <a href="/my-app/public/admin-instructor">Instructors</a>.</p>
     <div class="table-wrap" style="border:0">
       <table style="min-width:0">
         <tbody>

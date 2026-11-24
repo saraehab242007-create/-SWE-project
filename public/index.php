@@ -9,5 +9,4 @@ define('BASE_URL', '/my-app/public');
 require_once dirname(__DIR__) . '/config/config_session.php';
 require_once dirname(__DIR__) . '/core/App.php';
 require_once dirname(__DIR__) . '/core/Controller.php';
-
 $app = new App();

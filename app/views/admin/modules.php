@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 3) . '/core/helpers.php';
+require_once dirname(__DIR__, 3) . '/core/helpers.php';   // CHANGED
 $base = '../'; $pageTitle = 'Module Management'; $active = 'modules';
 require_role('admin', $base);
 
@@ -113,7 +113,7 @@ admin_header($pageTitle, $active, $base);
       </div>
       <div class="form-actions">
         <button class="btn btn-navy" type="submit">Save module</button>
-        <?php if ($editing): ?><a class="btn btn-ghost" href="modules.php">Cancel</a><?php endif; ?>
+        <?php if ($editing): ?><a class="btn btn-ghost" href="/my-app/public/module">Cancel</a><?php endif; ?><!-- CHANGED -->
       </div>
     </form>
   </section>

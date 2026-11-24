@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 3) . '/core/helpers.php';
+require_once dirname(__DIR__, 3) . '/core/helpers.php';   // CHANGED
 $base = '../'; $pageTitle = 'Tier Management'; $active = 'tiers';
 require_role('admin', $base);
 
@@ -74,7 +74,7 @@ admin_header($pageTitle, $active, $base);
       </div>
       <div class="form-actions">
         <button class="btn btn-navy" type="submit">Save tier</button>
-        <?php if ($editing): ?><a class="btn btn-ghost" href="tiers.php">Cancel</a><?php endif; ?>
+        <?php if ($editing): ?><a class="btn btn-ghost" href="/my-app/public/tier">Cancel</a><?php endif; ?><!-- CHANGED -->
       </div>
     </form>
     <?php endif; ?>
