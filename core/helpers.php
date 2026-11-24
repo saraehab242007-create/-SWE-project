@@ -1,0 +1,189 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+
+const DEMO_USERS = [
+    'admin@academy.com'      => ['password' => 'admin123',   'role' => 'admin',      'name' => 'System Admin'],
+    'instructor@academy.com' => ['password' => 'teacher123', 'role' => 'instructor', 'name' => 'Dr. Sample Instructor'],
+    'trainee@academy.com'    => ['password' => 'student123', 'role' => 'trainee',    'name' => 'Sample Trainee'],
+];
+
+function find_demo_user(string $email, string $password): ?array {
+    $u = DEMO_USERS[strtolower(trim($email))] ?? null;
+    if ($u && hash_equals($u['password'], $password)) {
+        return ['email' => strtolower(trim($email)), 'role' => $u['role'], 'name' => $u['name']];
+    }
+    return null;
+}
+
+function current_user(): ?array { return $_SESSION['user'] ?? null; }
+
+
+function dashboard_for(string $role): string
+{
+    return [
+        'admin'      => '/my-app/app/views/admin/dashboard.php',
+        'instructor' => '/my-app/app/views/instructor/dashboard.php',
+        'trainee'    => '/my-app/app/views/trainee/dashboard.php'
+    ][$role] ?? '/my-app/app/views/login/login.php';
+}
+
+
+function require_role(string $role, string $base = '../'): void
+{
+    $u = current_user();
+
+    if (!$u) {
+        header('Location: /my-app/app/views/login/login.php');
+        exit;
+    }
+
+    if ($u['role'] !== $role) {
+        header('Location: ' . dashboard_for($u['role']));
+        exit;
+    }
+}
+
+function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+function old(string $key): string
+{
+    return htmlspecialchars(
+        $_SESSION['signup_data'][$key] ?? '',
+        ENT_QUOTES,
+        'UTF-8'
+    );
+}
+    function check_signup_errors(): void
+{
+    if (
+        isset($_SESSION['errors_signup']) &&
+        !empty($_SESSION['errors_signup'])
+    ) {
+
+        foreach ($_SESSION['errors_signup'] as $error) {
+
+            echo '<div class="alert alert-err">';
+            echo htmlspecialchars($error);
+            echo '</div>';
+        }
+
+        unset($_SESSION['errors_signup']);
+    }
+}
+function clear_signup_data(): void
+{
+    unset($_SESSION['signup_data']);
+}
+
+/** Re-fill a form field after a failed submit (or with edit-mode defaults). */
+
+
+function field_error(array $errors, string $key): string {
+    return isset($errors[$key]) ? '<div class="error">' . e($errors[$key]) . '</div>' : '';
+}
+function row_class(array $errors, string $key): string {
+    return isset($errors[$key]) ? 'form-row invalid' : 'form-row';
+}
+
+function icon(string $name, string $extra = ''): string {
+    static $paths = [
+        'mail'      => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+        'lock'      => '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        'eye'       => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'arrow'     => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+        'certificate'=> '<rect x="3" y="4" width="18" height="12" rx="1.5"/><circle cx="12" cy="10" r="2.5"/><path d="M9.5 16.5 8.5 21l3.5-2 3.5 2-1-4.5"/>',
+        'users'     => '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 2 4 5"/>',
+        'chart'     => '<path d="M5 20v-6M11 20V9M17 20V4M3 20h18"/>',
+        'chevron'   => '<path d="m6 9 6 6 6-6"/>',
+        'dashboard' => '<rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/>',
+        'layers'    => '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+        'book'      => '<path d="M5 4h14v16H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>',
+        'person'    => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+        'plus'      => '<path d="M12 5v14M5 12h14"/>',
+        'search'    => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+        'edit'      => '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+        'trash'     => '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+        'logout'    => '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+        'menu'      => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        'check'     => '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+        'alert'     => '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+        'phone'     => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+        'pin'       => '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+        'key'       => '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+        'x'         => '<path d="M6 6l12 12M18 6 6 18"/>',
+    ];
+    return '<svg class="icon ' . e($extra) . '" viewBox="0 0 24 24" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
+}
+
+$TIERS       = [];
+$MODULES     = [];
+$INSTRUCTORS = [];
+
+$TERMS       = ['Semester 1', 'Semester 2'];            // options for the Term dropdown
+$DEPARTMENTS = ['Information Technology', 'Business Administration', 'Engineering']; // options for Department
+
+$TRAINEE_COUNT = 0; 
+
+
+function admin_header(string $pageTitle, string $active, string $base = '../'): void {
+    require_role('admin', $base);
+    $user = current_user();
+    $nav = [
+        'dashboard'   => ['Dashboard',   'admin/dashboard.php',   'dashboard'],
+        'tiers'       => ['Tiers',       'admin/tiers.php',       'layers'],
+        'modules'     => ['Modules',     'admin/modules.php',     'book'],
+        'instructors' => ['Instructors', 'admin/instructors.php', 'person'],
+    ];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($pageTitle) ?> | Professional Training Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/my-app/public/css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a class="brand-lockup" href="<?= $base ?>admin/dashboard.php">
+        <img src="<?= $base ?>assets/img/logo-mark-light.png" alt="">
+        <span>Professional<br>Training Academy</span>
+      </a>
+    </div>
+    <nav class="side-nav" aria-label="Admin">
+      <div class="group">Academy structure</div>
+      <?php foreach ($nav as $key => [$label, $href, $ic]): ?>
+        <a href="<?= $base . $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="side-user">
+      <strong><?= e($user['name']) ?></strong>
+      <span>Administrator</span><br>
+      <a href="/my-app/app/views/login/logout.php"><?= icon('logout') ?> Log out</a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar"><?= icon('menu') ?></button>
+      <h1><?= e($pageTitle) ?></h1>
+    </header>
+    <main class="content">
+<?php
+}
+
+
+function admin_footer(string $base = '../'): void {
+?>
+</main>
+  </div>
+</div>
+<script src="<?= $base ?>../public/js/app.js"></script>
+</body>
+</html>
+<?php
+}
