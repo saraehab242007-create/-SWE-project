@@ -37,8 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const f = document.getElementById('first_name').value.trim().toLowerCase().replace(/[^a-z]/g, '');
       const l = document.getElementById('last_name').value.trim().toLowerCase().replace(/[^a-z]/g, '');
       const user = document.getElementById('username');
-      if (user && !user.readOnly) user.value = (f && l) ? f + '.' + l : (f || l || 'instructor');
-      const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      if (user && !user.readOnly) user.value = ((f && l) ? f + '.' + l : (f || l || 'instructor')) + '@academy.com'; const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
       let pw = '';
       const buf = new Uint32Array(10);
       crypto.getRandomValues(buf);
