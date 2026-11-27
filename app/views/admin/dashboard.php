@@ -2,7 +2,11 @@
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
 $base = '../'; $pageTitle = 'Admin Dashboard'; $active = 'dashboard';
 $user = current_user();
-$recent = array_slice($INSTRUCTORS, -3, 3, true);
+$tierCount       = $tierCount ?? 0;
+$moduleCount     = $moduleCount ?? 0;
+$instructorCount = $instructorCount ?? 0;
+$traineeCount    = $traineeCount ?? 0;
+$recent          = $recent ?? [];
 admin_header($pageTitle, $active, $base);
 ?>
 <div class="page-head">
@@ -10,10 +14,10 @@ admin_header($pageTitle, $active, $base);
 </div>
 
 <div class="stat-grid">
-  <div class="stat"><?= icon('layers') ?><div><b><?= count($TIERS) ?></b><span>Tiers</span></div></div>
-  <div class="stat"><?= icon('book') ?><div><b><?= count($MODULES) ?></b><span>Modules</span></div></div>
-  <div class="stat"><?= icon('person') ?><div><b><?= count($INSTRUCTORS) ?></b><span>Instructors</span></div></div>
-  <div class="stat"><?= icon('users') ?><div><b><?= $TRAINEE_COUNT ?></b><span>Registered trainees</span></div></div>
+    <div class="stat"><?= icon('layers') ?><div><b><?= $tierCount ?></b><span>Tiers</span></div></div>
+  <div class="stat"><?= icon('book') ?><div><b><?= $moduleCount ?></b><span>Modules</span></div></div>
+  <div class="stat"><?= icon('person') ?><div><b><?= $instructorCount ?></b><span>Instructors</span></div></div>
+  <div class="stat"><?= icon('users') ?><div><b><?= $traineeCount ?></b><span>Registered trainees</span></div></div>
 </div>
 
 <div class="two-col">
