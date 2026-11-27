@@ -1,103 +1,94 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weekly Timetable</title>
- <link rel="stylesheet" href="styling.css" />
-</head>
-<body>
+<?php
+require_once dirname(__DIR__, 3) . '/core/helpers.php';
+$base = '/my-app/public/';
+$pageTitle = 'Weekly Timetable';
+$active = 'timetable';
+trainee_header($pageTitle, $active, $base);
 
-  <div class="banner">
-    <h1>Welcome to Professional Training Academy</h1>
-  </div>
+function showSlot($enrolledResult, $day, $time) {
+    if (!isset($enrolledResult)) {
+        return;
+    }
 
-  <nav>
-    <a href="dashboard.php"  target="_self">Dashboard</a>
-    <a href="courses.php"  target="_self">Available Courses</a>
-    <a href="timetable.php"  target="_self" class="active">Weekly Timetable</a>
-  </nav>
+    $enrolledResult->execute();
+    while ($row = $enrolledResult->fetch()) {
+        if ($row['day_of_week'] == $day && $row['start_time'] == $time) {
+            echo '<strong>' . htmlspecialchars($row['module_name']) . '</strong><br>';
+            echo '(' . htmlspecialchars($row['start_time'] . ' - ' . $row['end_time']) . ')';
+        }
+    }
+}
+?>
 
-  <section id="timetable">
-    <h2>Weekly Timetable</h2>
-    <table class="timetable">
-      <thead>
-        <tr>
-          <th>Time</th><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th>9:00</th>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td rowspan="3" style="background:#fdf8ee; font-weight:600; text-align:center;">Frontend Basics<br><small>(9:00–11:00)</small></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-          <th>10:00</th>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-          <th>11:00</th>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-          <th>12:00</th>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-          <th>1:00</th>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-          <th>2:00</th>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-          <th>3:00</th>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
+<div class="banner">
+  <h1>Welcome to Professional Training Academy</h1>
+</div>
 
-</body>
-</html>
+<section id="timetable">
+  <h2>Weekly Timetable</h2>
+
+  <table class="timetable">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Sun</th>
+        <th>Mon</th>
+        <th>Tue</th>
+        <th>Wed</th>
+        <th>Thu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>09:00</th>
+        <td><?php showSlot($enrolledResult ?? null, 'Sun', '09:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Mon', '09:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Tue', '09:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Wed', '09:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Thu', '09:00'); ?></td>
+      </tr>
+      <tr>
+        <th>10:00</th>
+        <td><?php showSlot($enrolledResult ?? null, 'Sun', '10:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Mon', '10:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Tue', '10:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Wed', '10:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Thu', '10:00'); ?></td>
+      </tr>
+      <tr>
+        <th>11:00</th>
+        <td><?php showSlot($enrolledResult ?? null, 'Sun', '11:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Mon', '11:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Tue', '11:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Wed', '11:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Thu', '11:00'); ?></td>
+      </tr>
+      <tr>
+        <th>12:00</th>
+        <td><?php showSlot($enrolledResult ?? null, 'Sun', '12:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Mon', '12:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Tue', '12:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Wed', '12:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Thu', '12:00'); ?></td>
+      </tr>
+      <tr>
+        <th>13:00</th>
+        <td><?php showSlot($enrolledResult ?? null, 'Sun', '13:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Mon', '13:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Tue', '13:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Wed', '13:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Thu', '13:00'); ?></td>
+      </tr>
+      <tr>
+        <th>14:00</th>
+        <td><?php showSlot($enrolledResult ?? null, 'Sun', '14:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Mon', '14:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Tue', '14:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Wed', '14:00'); ?></td>
+        <td><?php showSlot($enrolledResult ?? null, 'Thu', '14:00'); ?></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<?php trainee_footer($base); ?>

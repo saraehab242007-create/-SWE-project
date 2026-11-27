@@ -10,7 +10,7 @@ require_once dirname(__DIR__, 3) . '/core/helpers.php';
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../public/css/style.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body>
 <header class="site-header">
@@ -24,7 +24,7 @@ require_once dirname(__DIR__, 3) . '/core/helpers.php';
     <a href="#about">About</a>
     <a href="#courses">Courses</a>
     <a href="#contact">Contact</a>
-    <a href="../login/login.php" class="btn btn-gold">Get Started <?= icon('arrow') ?></a>
+    <a href="<?= BASE_URL ?>/login" class="btn btn-gold">Get Started <?= icon('arrow') ?></a>
   </nav>
 </header>
 
@@ -33,7 +33,7 @@ require_once dirname(__DIR__, 3) . '/core/helpers.php';
     <h1>Professional<br>Training Academy</h1>
     <hr class="gold-rule">
     <p>Enhance Your Skills. Build Your Future.<br>With Our Professional Training Programs.</p>
-    <a href="../login/login.php" class="btn btn-gold">Get Started <?= icon('arrow') ?></a>
+    <a href="<?= BASE_URL ?>/login" class="btn btn-gold">Get Started <?= icon('arrow') ?></a>
   </div>
   <div class="hero-points">
     <div><?= icon('certificate') ?> Certified Programs</div>

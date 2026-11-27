@@ -61,7 +61,7 @@ class SignupController
         if (!empty($errors)) {
             $_SESSION['signup_errors'] = $errors;
 
-            // Keep what the user typed (key name must match old() in helpers.php)
+           
             $_SESSION['signup_data'] = [
                 'full_name'    => $full_name,
                 'age'          => $age,

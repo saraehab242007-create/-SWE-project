@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 3) . '/core/helpers.php';
+require_once dirname(__DIR__, 3) . '/core/helpers.php';   // CHANGED
 $base = '../'; $pageTitle = 'Instructors'; $active = 'instructors';
 require_role('admin', $base);
 
@@ -26,7 +26,7 @@ admin_header($pageTitle, $active, $base);
 
 <div class="page-head">
   <p><?= count($rows) ?> of <?= count($INSTRUCTORS) ?> instructors shown.</p>
-  <a class="btn btn-navy" href="instructor-form.php"><?= icon('plus') ?> Add instructor</a>
+  <a class="btn btn-navy" href="/my-app/public/admin-instructor/create"><?= icon('plus') ?> Add instructor</a><!-- CHANGED -->
 </div>
 
 <form class="toolbar" method="get">
@@ -43,7 +43,7 @@ admin_header($pageTitle, $active, $base);
     <?php endforeach; ?>
   </select>
   <button class="btn btn-navy btn-sm" type="submit">Search</button>
-  <?php if ($q !== '' || $dept !== ''): ?><a class="btn btn-ghost btn-sm" href="instructors.php">Clear</a><?php endif; ?>
+  <?php if ($q !== '' || $dept !== ''): ?><a class="btn btn-ghost btn-sm" href="/my-app/public/admin-instructor">Clear</a><?php endif; ?><!-- CHANGED -->
 </form>
 
 <div class="table-wrap">
@@ -58,7 +58,7 @@ admin_header($pageTitle, $active, $base);
         <td><?= e($i['gender']) ?></td>
         <td><?= e($i['username']) ?></td>
         <td class="actions">
-          <a class="icon-btn" href="instructor-form.php?id=<?= $i['id'] ?>" aria-label="Edit <?= e($full) ?>"><?= icon('edit') ?></a>
+          <a class="icon-btn" href="/my-app/public/admin-instructor/edit/<?= $i['id'] ?>" aria-label="Edit <?= e($full) ?>"><?= icon('edit') ?></a><!-- CHANGED -->
           <button class="icon-btn danger" type="button" data-delete-id="<?= $i['id'] ?>" data-delete-name="<?= e($full) ?>" aria-label="Delete <?= e($full) ?>"><?= icon('trash') ?></button>
         </td>
       </tr>

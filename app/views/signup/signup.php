@@ -32,7 +32,7 @@ require_once dirname(__DIR__, 3) . '/core/helpers.php';
 
             <?php check_signup_errors(); ?>
 
-            <form action="/my-app/public/signup/store" method="POST">
+            <form action="<?= BASE_URL ?>/signup/store" method="POST">
                 <div class="field">
                     <?= icon('person') ?>
 
@@ -138,9 +138,7 @@ require_once dirname(__DIR__, 3) . '/core/helpers.php';
                     <span>or</span>
                 </div>
 
-                <a class="home-link" href="../../views/home/index.php">
-                    Return to Home
-                </a>
+                <a class="home-link" href="/my-app/public/home">Return to Home</a>
 
             </div>
 

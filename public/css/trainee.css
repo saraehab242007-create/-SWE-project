@@ -1,0 +1,273 @@
+/* Banner */
+.banner {
+  background: linear-gradient(135deg, #13253e 0%, #1e3a5f 100%);
+  color: #ffffff;
+  padding: 1.75rem 2rem;
+  border-radius: 12px;
+  margin-bottom: 1.75rem;
+  border-left: 5px solid #d4a853;
+  box-shadow: 0 4px 12px rgba(19, 37, 62, 0.12);
+}
+
+.banner h1 {
+  color: #ffffff !important;
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.65rem;
+}
+
+/* Section Headings */
+section h2 {
+  color: #13253e;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Cards & Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #13253e;
+  border-radius: 10px;
+  padding: 1.35rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card h3 {
+  color: #13253e;
+  margin: 0.65rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.card p {
+  color: #475569;
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+/* Tier Tag Badge */
+.tag {
+  display: inline-block;
+  align-self: flex-start;
+  background: #fdf8ee;
+  color: #9a6e1c;
+  border: 1px solid #d4a853;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  text-align: center;
+  background: #13253e;
+  color: #ffffff;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid #13253e;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:hover {
+  background: #1e3a5f;
+  border-color: #d4a853;
+  color: #ffffff;
+}
+
+.btn-disabled {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Weekly Timetable Table */
+.timetable {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.timetable th,
+.timetable td {
+  border: 1px solid #e2e8f0;
+  padding: 0.85rem 0.75rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.timetable thead th {
+  background: #13253e;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.timetable tbody th {
+  background: #f8fafc;
+  color: #13253e;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Schedule Conflict Modal */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal:target {
+  display: flex;
+}
+
+.modal-box {
+  background: #ffffff;
+  padding: 1.75rem 2rem;
+  border-radius: 12px;
+  max-width: 400px;
+  width: 90%;
+  border-top: 5px solid #dc2626;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+/* Force Sidebar + Main Layout */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: #13253e;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  position: static !important;
+  transform: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.sidebar .brand {
+  margin-bottom: 2rem;
+  padding: 0 0.5rem;
+}
+
+.sidebar .brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.sidebar .brand-lockup img {
+  width: 32px;
+  height: auto;
+}
+
+.sidebar .side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sidebar .side-nav .group {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  padding: 0 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.sidebar .side-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  color: #e2e8f0;
+  text-decoration: none;
+}
+
+.sidebar .side-nav a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.sidebar .side-nav a.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid #d4a853;
+}
+
+.sidebar .icon {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.sidebar .side-user {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.sidebar .side-user strong {
+  display: block;
+  color: #ffffff;
+}
+
+.sidebar .side-user a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  color: #e6b85c;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding: 1.75rem 2rem;
+  overflow-x: auto;
+}

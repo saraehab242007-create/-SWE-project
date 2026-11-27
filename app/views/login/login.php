@@ -40,6 +40,7 @@ unset($_SESSION['login_error']);
           <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show password"><?= icon('eye') ?></button>
         </div>
         <div class="row-between">
+          <label><input type="checkbox" name="remember" checked> Remember me</label>
           <span></span>
           <a href="#">Forgot password?</a>
         </div>
@@ -49,13 +50,22 @@ unset($_SESSION['login_error']);
       </form>
 
       <div class="divider">or</div>
-      <a class="home-link" href="/my-app/public/">Return to Home</a>
+      <a class="home-link" href="/my-app/public/home">Return to Home</a>
+      <details class="demo-box">
+        <summary>Demo accounts (front-end only)</summary>
+        <p style="margin:.5rem 0 0">
+          Admin: <code>admin@academy.com</code> / <code>admin123</code><br>
+          Instructor: <code>instructor@academy.com</code> / <code>teacher123</code><br>
+          Trainee: <code>trainee@academy.com</code> / <code>student123</code>
+        </p>
+      </details>
+      
     </div>
-
     <svg class="login-curve" viewBox="0 0 260 150" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 150 C90 140 200 100 260 20 L260 150 Z" fill="#0f2349"/>
       <path d="M0 150 C90 140 200 100 260 20" fill="none" stroke="#c49a52" stroke-width="5"/>
     </svg>
+    </div>
   </section>
 </div>
 <script src="/my-app/public/js/app.js"></script>

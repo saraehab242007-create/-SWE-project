@@ -11,13 +11,16 @@ class App
         $url = $this->parseUrl();
         $controllersPath = dirname(__DIR__) . '/app/controllers/';
 
-        // Controller: /signup -> SignupController
+        // /admin-instructor -> AdminInstructorController
         if (isset($url[0]) && $url[0] !== '') {
-            $controllerName = ucfirst($url[0]) . 'Controller';
+            $controllerName = str_replace(' ', '', ucwords(str_replace('-', ' ', $url[0]))) . 'Controller';
 
             if (file_exists($controllersPath . $controllerName . '.php')) {
                 $this->controller = $controllerName;
                 unset($url[0]);
+            } else {
+                http_response_code(404);
+                exit('404 - Page not found');
             }
         }
 
@@ -25,13 +28,12 @@ class App
 
         $this->controller = new $this->controller;
 
-        // Method: /signup/store -> store()
+        // /signup/store -> store()
         if (isset($url[1]) && is_callable([$this->controller, $url[1]])) {
             $this->method = $url[1];
             unset($url[1]);
         }
 
-        // Params
         $this->params = $url ? array_values($url) : [];
 
         call_user_func_array(

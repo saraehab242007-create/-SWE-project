@@ -2,39 +2,36 @@
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
-const DEMO_USERS = [
-    'admin@academy.com'      => ['password' => 'admin123',   'role' => 'admin',      'name' => 'System Admin'],
-    'instructor@academy.com' => ['password' => 'teacher123', 'role' => 'instructor', 'name' => 'Dr. Sample Instructor'],
-    'trainee@academy.com'    => ['password' => 'student123', 'role' => 'trainee',    'name' => 'Sample Trainee'],
-];
+const ROLE_NAMES = [1 => 'admin', 2 => 'instructor', 3 => 'trainee'];
 
-function find_demo_user(string $email, string $password): ?array {
-    $u = DEMO_USERS[strtolower(trim($email))] ?? null;
-    if ($u && hash_equals($u['password'], $password)) {
-        return ['email' => strtolower(trim($email)), 'role' => $u['role'], 'name' => $u['name']];
+function current_user(): ?array
+{
+    if (empty($_SESSION['user_id']) || empty($_SESSION['role_id'])) {
+        return null;
     }
-    return null;
+
+    return [
+        'id'   => (int) $_SESSION['user_id'],
+        'role' => ROLE_NAMES[$_SESSION['role_id']] ?? '',
+        'name' => $_SESSION['user_name'] ?? 'User',
+    ];
 }
-
-function current_user(): ?array { return $_SESSION['user'] ?? null; }
-
 
 function dashboard_for(string $role): string
 {
     return [
-        'admin'      => '/my-app/app/views/admin/dashboard.php',
-        'instructor' => '/my-app/app/views/instructor/dashboard.php',
-        'trainee'    => '/my-app/app/views/trainee/dashboard.php'
-    ][$role] ?? '/my-app/app/views/login/login.php';
+        'admin'      => '/my-app/public/admin',
+        'instructor' => '/my-app/public/instructor',
+        'trainee'    => '/my-app/public/trainee',
+    ][$role] ?? '/my-app/public/login';
 }
-
 
 function require_role(string $role, string $base = '../'): void
 {
     $u = current_user();
 
     if (!$u) {
-        header('Location: /my-app/app/views/login/login.php');
+        header('Location: /my-app/public/login');
         exit;
     }
 
@@ -45,42 +42,36 @@ function require_role(string $role, string $base = '../'): void
 }
 
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
-function old(string $key): string
+function old(string $key, string $default = ''): string
 {
-    return htmlspecialchars(
-        $_SESSION['signup_data'][$key] ?? '',
-        ENT_QUOTES,
-        'UTF-8'
-    );
+    $v = $_POST[$key] ?? $_SESSION['signup_data'][$key] ?? $default;
+
+    return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 }
-    function check_signup_errors(): void
+
+function check_signup_errors(): void
 {
-    if (
-        isset($_SESSION['errors_signup']) &&
-        !empty($_SESSION['errors_signup'])
-    ) {
+    if (!empty($_SESSION['signup_errors'])) {
 
-        foreach ($_SESSION['errors_signup'] as $error) {
-
+        foreach ($_SESSION['signup_errors'] as $error) {
             echo '<div class="alert alert-err">';
             echo htmlspecialchars($error);
             echo '</div>';
         }
 
-        unset($_SESSION['errors_signup']);
+        unset($_SESSION['signup_errors']);
     }
 }
+
 function clear_signup_data(): void
 {
     unset($_SESSION['signup_data']);
 }
 
-/** Re-fill a form field after a failed submit (or with edit-mode defaults). */
-
-
 function field_error(array $errors, string $key): string {
     return isset($errors[$key]) ? '<div class="error">' . e($errors[$key]) . '</div>' : '';
 }
+
 function row_class(array $errors, string $key): string {
     return isset($errors[$key]) ? 'form-row invalid' : 'form-row';
 }
@@ -119,20 +110,21 @@ $TIERS       = [];
 $MODULES     = [];
 $INSTRUCTORS = [];
 
-$TERMS       = ['Semester 1', 'Semester 2'];            // options for the Term dropdown
-$DEPARTMENTS = ['Information Technology', 'Business Administration', 'Engineering']; // options for Department
+$TERMS       = ['Semester 1', 'Semester 2'];
+$DEPARTMENTS = ['Information Technology', 'Business Administration', 'Engineering'];
 
-$TRAINEE_COUNT = 0; 
-
+$TRAINEE_COUNT = 0;
 
 function admin_header(string $pageTitle, string $active, string $base = '../'): void {
     require_role('admin', $base);
     $user = current_user();
+    $root = '/my-app/public';
     $nav = [
-        'dashboard'   => ['Dashboard',   'admin/dashboard.php',   'dashboard'],
-        'tiers'       => ['Tiers',       'admin/tiers.php',       'layers'],
-        'modules'     => ['Modules',     'admin/modules.php',     'book'],
-        'instructors' => ['Instructors', 'admin/instructors.php', 'person'],
+        'dashboard'   => ['Dashboard',   $root . '/admin',             'dashboard'],
+        'tiers'       => ['Tiers',       $root . '/tier',              'layers'],
+        'modules'     => ['Modules',     $root . '/module',            'book'],
+        'instructors' => ['Instructors', $root . '/admin-instructor',  'person'],
+        'trainees'    => ['Trainees',    $root . '/admin-trainee',     'users'],
     ];
 ?>
 <!DOCTYPE html>
@@ -144,27 +136,27 @@ function admin_header(string $pageTitle, string $active, string $base = '../'): 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/my-app/public/css/style.css">
+<link rel="stylesheet" href="<?= $root ?>/css/style.css">
 </head>
 <body>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <a class="brand-lockup" href="<?= $base ?>admin/dashboard.php">
-        <img src="<?= $base ?>assets/img/logo-mark-light.png" alt="">
+      <a class="brand-lockup" href="<?= $root ?>/admin">
+        <img src="<?= $root ?>/assets/img/logo-mark-light.png" alt="">
         <span>Professional<br>Training Academy</span>
       </a>
     </div>
     <nav class="side-nav" aria-label="Admin">
       <div class="group">Academy structure</div>
       <?php foreach ($nav as $key => [$label, $href, $ic]): ?>
-        <a href="<?= $base . $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
+        <a href="<?= $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
       <?php endforeach; ?>
     </nav>
     <div class="side-user">
       <strong><?= e($user['name']) ?></strong>
       <span>Administrator</span><br>
-      <a href="/my-app/app/views/login/logout.php"><?= icon('logout') ?> Log out</a>
+      <a href="<?= $root ?>/logout"><?= icon('logout') ?> Log out</a>
     </div>
   </aside>
   <div class="main">
@@ -176,13 +168,86 @@ function admin_header(string $pageTitle, string $active, string $base = '../'): 
 <?php
 }
 
-
 function admin_footer(string $base = '../'): void {
 ?>
 </main>
   </div>
 </div>
-<script src="<?= $base ?>../public/js/app.js"></script>
+<script src="/my-app/public/js/app.js"></script>
+</body>
+</html>
+<?php
+}
+
+function delete_dialog(string $action): void {
+?>
+<dialog id="confirm-delete" class="dialog">
+  <form method="post" action="<?= e($action) ?>">
+    <h2>Delete <span data-name>this record</span>?</h2>
+    <p>This cannot be undone.</p>
+    <input type="hidden" name="id" value="">
+    <div class="quick">
+      <button type="button" class="btn btn-ghost btn-sm" data-close>Cancel</button>
+      <button type="submit" class="btn btn-navy btn-sm"><?= icon('trash') ?> Delete</button>
+    </div>
+  </form>
+</dialog>
+<?php
+}
+
+function trainee_header(string $pageTitle, string $active, string $base = '../'): void {
+    require_role('trainee', $base);
+    $user = current_user();
+    $root = '/my-app/public';
+    $nav = [
+        'dashboard' => ['Dashboard',         $root . '/trainee',           'dashboard'],
+        'courses'   => ['Available Courses', $root . '/trainee/courses',   'book'],
+        'timetable' => ['Weekly Timetable',  $root . '/trainee/timetable', 'layers'],
+    ];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($pageTitle) ?> | Professional Training Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= $root ?>/css/style.css">
+<link rel="stylesheet" href="<?= $root ?>/css/trainee.css?v=4">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a class="brand-lockup" href="<?= $root ?>/trainee">
+        <img src="<?= $root ?>/assets/img/logo-mark-light.png" alt="">
+        <span>Professional<br>Training Academy</span>
+      </a>
+    </div>
+    <nav class="side-nav" aria-label="Trainee">
+      <div class="group">Trainee Portal</div>
+      <?php foreach ($nav as $key => [$label, $href, $ic]): ?>
+        <a href="<?= $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="side-user">
+      <strong><?= e($user['name']) ?></strong>
+      <span>Trainee</span><br>
+      <a href="<?= $root ?>/logout"><?= icon('logout') ?> Log out</a>
+    </div>
+  </aside>
+  <div class="main">
+    <main class="content">
+<?php
+}
+
+function trainee_footer(string $base = '../'): void {
+?>
+    </main>
+  </div>
+</div>
 </body>
 </html>
 <?php
