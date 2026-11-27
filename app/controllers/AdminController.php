@@ -1,5 +1,6 @@
 <?php
 
+require_once dirname(__DIR__, 2) . '/config/Database.php';
 require_once dirname(__DIR__) . '/models/InstructorModel.php';
 
 class AdminController extends Controller
@@ -22,7 +23,6 @@ class AdminController extends Controller
         ]);
     }
 
-   
     private function countRows(PDO $pdo, string $table): int
     {
         $allowed = ['Tiers', 'Modules', 'Instructors', 'trainees'];
