@@ -125,6 +125,7 @@ function admin_header(string $pageTitle, string $active, string $base = '../'): 
         'modules'     => ['Modules',     $root . '/module',            'book'],
         'instructors' => ['Instructors', $root . '/admin-instructor',  'person'],
         'trainees'    => ['Trainees',    $root . '/admin-trainee',     'users'],
+       'offerings'   => ['Schedule',    $root . '/course-offering',   'layers'],
     ];
 ?>
 <!DOCTYPE html>

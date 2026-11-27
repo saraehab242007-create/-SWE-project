@@ -28,6 +28,8 @@ admin_header($pageTitle, $active, $base);
       <a class="btn btn-navy btn-sm" href="/my-app/public/admin-instructor/create"><?= icon('plus') ?> Add instructor</a>
       <a class="btn btn-ghost btn-sm" href="/my-app/public/tier">Manage tiers</a>
       <a class="btn btn-ghost btn-sm" href="/my-app/public/admin-instructor">Find an instructor</a>
+      <a class="btn btn-navy btn-sm" href="<?= BASE_URL ?>/course-offering/create"><?= icon('plus') ?> Assign &amp; schedule</a>
+     <a class="btn btn-ghost btn-sm" href="<?= BASE_URL ?>/admin-trainee">Registered trainees</a>
     </div>
   </section>
 
