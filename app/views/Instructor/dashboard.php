@@ -1,49 +1,44 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
-$base = '../'; $pageTitle = 'Admin Dashboard'; $active = 'dashboard';
-require_role('admin', $base);
-$user = current_user();
-$recent = array_slice($INSTRUCTORS, -3, 3, true);
-admin_header($pageTitle, $active, $base);
+$pageTitle = 'Instructor Dashboard'; $active = 'dashboard';
+$fullName = 'Dr. ' . $instructor['first_name'] . ' ' . $instructor['last_name'];
+instructor_header($pageTitle, $active);
 ?>
 <div class="page-head">
-  <p>Welcome back, <?= e($user['name']) ?>. Here is an overview of the Academy.</p>
+  <p>Welcome back, <?= e($fullName) ?>. <?= (int) $pending ?> submissions are waiting to be graded.</p>
 </div>
 
 <div class="stat-grid">
-  <div class="stat"><?= icon('layers') ?><div><b><?= count($TIERS) ?></b><span>Tiers</span></div></div>
-  <div class="stat"><?= icon('book') ?><div><b><?= count($MODULES) ?></b><span>Modules</span></div></div>
-  <div class="stat"><?= icon('person') ?><div><b><?= count($INSTRUCTORS) ?></b><span>Instructors</span></div></div>
-  <div class="stat"><?= icon('users') ?><div><b><?= $TRAINEE_COUNT ?></b><span>Registered trainees</span></div></div>
+  <div class="stat"><?= icon('book') ?><div><b><?= count($courses) ?></b><span>Assigned courses</span></div></div>
+  <div class="stat"><?= icon('users') ?><div><b><?= (int) $traineeCount ?></b><span>Trainees</span></div></div>
+  <div class="stat"><?= icon('edit') ?><div><b><?= (int) $withQuestion ?> / <?= count($courses) ?></b><span>Questions added</span></div></div>
+  <div class="stat"><?= icon('check') ?><div><b><?= (int) $pending ?></b><span>Pending grading</span></div></div>
 </div>
 
-<div class="two-col">
-  <section class="card">
-    <h2>Quick actions</h2>
-    <div class="quick">
-      <a class="btn btn-navy btn-sm" href="modules.php"><?= icon('plus') ?> New module</a>
-      <a class="btn btn-navy btn-sm" href="instructor-form.php"><?= icon('plus') ?> Add instructor</a>
-      <a class="btn btn-ghost btn-sm" href="tiers.php">Manage tiers</a>
-      <a class="btn btn-ghost btn-sm" href="instructors.php">Find an instructor</a>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Recently added instructors</h2>
-    <p style="margin:0 0 .6rem;color:var(--muted);font-size:.92rem">To edit or delete, open <a href="instructors.php">Instructors</a>.</p>
-    <div class="table-wrap" style="border:0">
-      <table style="min-width:0">
-        <tbody>
-        <?php foreach ($recent as $i): ?>
-          <tr>
-            <td><?= e($i['first_name'] . ' ' . $i['last_name']) ?></td>
-            <td><span class="badge"><?= e($i['department']) ?></span></td>
-          </tr>
-        <?php endforeach; ?>
-        <?php if (!$recent): ?><tr><td><div class="empty"><b>No instructors yet</b>Added instructors will appear here.</div></td></tr><?php endif; ?>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</div>
-<?php admin_footer($base); ?>
+<section class="card">
+  <h2>My courses</h2>
+  <div class="table-wrap" style="border:0">
+    <table>
+      <thead>
+        <tr><th>Course</th><th>Code</th><th>Tier</th><th>Schedule</th><th>Room</th><th>Trainees</th><th><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+      <?php foreach ($courses as $c): ?>
+        <tr>
+          <td><strong><?= e($c['name']) ?></strong></td>
+          <td><?= e($c['code']) ?></td>
+          <td><span class="badge gold"><?= e($c['tier']) ?></span></td>
+          <td><?= e($c['schedule']) ?></td>
+          <td><?= e($c['room']) ?></td>
+          <td><?= e($c['trainees']) ?></td>
+          <td class="actions">
+            <a class="btn btn-navy btn-sm" href="/my-app/public/instructor/question?course=<?= (int) $c['id'] ?>">Question</a>
+            <a class="btn btn-ghost btn-sm" href="/my-app/public/instructor/gradebook?course=<?= (int) $c['id'] ?>">Gradebook</a>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</section>
+<?php instructor_footer(); ?>

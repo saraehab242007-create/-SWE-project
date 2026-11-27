@@ -42,6 +42,7 @@ function require_role(string $role, string $base = '../'): void
 }
 
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+
 function old(string $key, string $default = ''): string
 {
     $v = $_POST[$key] ?? $_SESSION['signup_data'][$key] ?? $default;
@@ -116,6 +117,10 @@ $DEPARTMENTS = ['Information Technology', 'Business Administration', 'Engineerin
 $TRAINEE_COUNT = 0;
 
 
+/* ------------------------------------------------------------------
+   Admin layout
+------------------------------------------------------------------ */
+
 function admin_header(string $pageTitle, string $active, string $base = '../'): void {
     require_role('admin', $base);
     $user = current_user();
@@ -168,7 +173,6 @@ function admin_header(string $pageTitle, string $active, string $base = '../'): 
 <?php
 }
 
-
 function admin_footer(string $base = '../'): void {
 ?>
 </main>
@@ -180,7 +184,80 @@ function admin_footer(string $base = '../'): void {
 <?php
 }
 
-// Shared delete-confirmation dialog (app.js wires it up)
+
+/* ------------------------------------------------------------------
+   Instructor layout
+------------------------------------------------------------------ */
+
+function instructor_header(string $pageTitle, string $active): void {
+    require_role('instructor');
+    $user = current_user();
+    $root = '/my-app/public';
+    $nav = [
+        'dashboard' => ['Dashboard',  $root . '/instructor',           'dashboard'],
+        'courses'   => ['My Courses', $root . '/instructor/courses',   'book'],
+        'question'  => ['Question',   $root . '/instructor/question',  'edit'],
+        'gradebook' => ['Gradebook',  $root . '/instructor/gradebook', 'check'],
+        'profile'   => ['Profile',    $root . '/instructor/profile',   'person'],
+    ];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($pageTitle) ?> | Professional Training Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= $root ?>/css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a class="brand-lockup" href="<?= $root ?>/instructor">
+        <img src="<?= $root ?>/assets/img/logo-mark-light.png" alt="">
+        <span>Professional<br>Training Academy</span>
+      </a>
+    </div>
+    <nav class="side-nav" aria-label="Instructor">
+      <div class="group">Teaching</div>
+      <?php foreach ($nav as $key => [$label, $href, $ic]): ?>
+        <a href="<?= $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="side-user">
+      <strong><?= e($user['name']) ?></strong>
+      <span>Instructor</span><br>
+      <a href="<?= $root ?>/logout"><?= icon('logout') ?> Log out</a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar"><?= icon('menu') ?></button>
+      <h1><?= e($pageTitle) ?></h1>
+    </header>
+    <main class="content">
+<?php
+}
+
+function instructor_footer(): void {
+?>
+</main>
+  </div>
+</div>
+<script src="/my-app/public/js/app.js"></script>
+</body>
+</html>
+<?php
+}
+
+
+/* ------------------------------------------------------------------
+   Shared delete-confirmation dialog (app.js wires it up)
+------------------------------------------------------------------ */
+
 function delete_dialog(string $action): void {
 ?>
 <dialog id="confirm-delete" class="dialog">

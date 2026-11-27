@@ -103,4 +103,21 @@ class UserModel
             throw $e;
         }
     }
+        public function findById(int $id): array|false
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT users_id, username, password_hash FROM users WHERE users_id = ?"
+        );
+        $stmt->execute([$id]);
+
+        return $stmt->fetch();
+    }
+
+    public function updatePassword(int $id, string $password): void
+    {
+        $stmt = $this->pdo->prepare(
+            "UPDATE users SET password_hash = ? WHERE users_id = ?"
+        );
+        $stmt->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+    }
 }
