@@ -33,9 +33,15 @@ class AdminInstructorController extends Controller
 
     public function create()
     {
+        // Typed values after a failed save go in 'old' (not 'instructor'),
+        // so the form stays in "add" mode.
+        $old    = $_SESSION['old'] ?? [];
+        $errors = $this->pullErrors();
+
         $this->view('admin/instructor-form', [
-            'instructor' => $_SESSION['old'] ?? null,
-            'errors'     => $this->pullErrors(),
+            'instructor' => null,
+            'old'        => $old,
+            'errors'     => $errors,
         ]);
     }
 
@@ -52,9 +58,12 @@ class AdminInstructorController extends Controller
             $instructor = array_merge($instructor, $_SESSION['old']);
         }
 
+        $errors = $this->pullErrors();
+
         $this->view('admin/instructor-form', [
             'instructor' => $instructor,
-            'errors'     => $this->pullErrors(),
+            'old'        => [],
+            'errors'     => $errors,
         ]);
     }
 
@@ -136,8 +145,6 @@ class AdminInstructorController extends Controller
         $this->redirect('/admin-instructor');
     }
 
-
-
     private function collect(): array
     {
         return [
@@ -201,15 +208,12 @@ class AdminInstructorController extends Controller
         $this->redirect($to);
     }
 
+    // Returns the saved errors and clears both errors and old values.
+    // Callers read $_SESSION['old'] BEFORE calling this.
     private function pullErrors(): array
     {
         $errors = $_SESSION['errors'] ?? [];
-        unset($_SESSION['errors']);
-
-        // 'old' is read by the caller first, then cleared on the next request
-        if (empty($errors)) {
-            unset($_SESSION['old']);
-        }
+        unset($_SESSION['errors'], $_SESSION['old']);
 
         return $errors;
     }
