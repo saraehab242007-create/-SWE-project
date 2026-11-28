@@ -6,7 +6,6 @@ class CourseOfferingController extends Controller
 {
     private const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
 
-    // Fixed 2-hour time slots
     private const TIME_SLOTS = [
         '08:00:00' => '08:00 - 10:00',
         '10:00:00' => '10:00 - 12:00',
@@ -23,7 +22,6 @@ class CourseOfferingController extends Controller
         $this->model = new CourseOfferingModel();
     }
 
-    // Master Schedule / Course Table view
     public function index()
     {
         $notice = $_SESSION['flash_ok'] ?? '';
@@ -35,7 +33,6 @@ class CourseOfferingController extends Controller
         ]);
     }
 
-    // Create Course Offering Form
     public function create()
     {
         $old    = $_SESSION['old_offering'] ?? [];
@@ -53,7 +50,6 @@ class CourseOfferingController extends Controller
         ]);
     }
 
-    // Save Course Offering
     public function store()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
