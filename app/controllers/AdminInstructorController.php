@@ -15,7 +15,6 @@ class AdminInstructorController extends Controller
         $this->model = new InstructorModel();
     }
 
-    // List + search/filter by department
     public function index()
     {
         $q    = trim($_GET['q'] ?? '');
@@ -33,8 +32,6 @@ class AdminInstructorController extends Controller
 
     public function create()
     {
-        // Typed values after a failed save go in 'old' (not 'instructor'),
-        // so the form stays in "add" mode.
         $old    = $_SESSION['old'] ?? [];
         $errors = $this->pullErrors();
 
@@ -53,7 +50,6 @@ class AdminInstructorController extends Controller
             $this->redirect('/admin-instructor');
         }
 
-        // If validation failed, show what the admin typed instead of the DB values
         if (!empty($_SESSION['old'])) {
             $instructor = array_merge($instructor, $_SESSION['old']);
         }
@@ -108,7 +104,7 @@ class AdminInstructorController extends Controller
         }
 
         $data             = $this->collect();
-        $data['username'] = $existing['username'];   // username cannot be changed
+        $data['username'] = $existing['username'];
         $errors           = $this->validate($data, false);
 
         if (!isset($errors['national_id']) && $this->model->nationalIdExists($data['national_id'], $id)) {
@@ -185,7 +181,6 @@ class AdminInstructorController extends Controller
             $errors['department'] = 'Choose a department.';
         }
 
-        // The login page only accepts an email, so the username must be an email
         if ($isNew && !filter_var($d['username'], FILTER_VALIDATE_EMAIL)) {
             $errors['username'] = 'Username must be a valid email address.';
         }
@@ -202,14 +197,12 @@ class AdminInstructorController extends Controller
 
     private function failWith(array $errors, array $data, string $to): void
     {
-        unset($data['password']);               // never keep the password in the session
+        unset($data['password']);
         $_SESSION['errors'] = $errors;
         $_SESSION['old']    = $data;
         $this->redirect($to);
     }
 
-    // Returns the saved errors and clears both errors and old values.
-    // Callers read $_SESSION['old'] BEFORE calling this.
     private function pullErrors(): array
     {
         $errors = $_SESSION['errors'] ?? [];

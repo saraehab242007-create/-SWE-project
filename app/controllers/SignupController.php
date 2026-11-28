@@ -2,11 +2,14 @@
 
 require_once dirname(__DIR__) . '/helper/SignupValidator.php';
 require_once dirname(__DIR__) . '/models/UserModel.php';
+require_once dirname(__DIR__) . '/models/TierModel.php';
 
 class SignupController
 {
     public function index()
     {
+        $tiers = (new TierModel())->all();
+
         require dirname(__DIR__) . '/views/signup/signup.php';
     }
 
@@ -44,7 +47,10 @@ class SignupController
             $errors[] = 'Invalid age';
         }
 
-        if (SignupValidator::isTierInvalid($tier)) {
+        // The tier must be one that really exists in the tiers table
+        $validTierIds = array_map('intval', array_column((new TierModel())->all(), 'id'));
+
+        if (!in_array((int) $tier, $validTierIds, true)) {
             $errors[] = 'Invalid tier';
         }
 
@@ -61,7 +67,6 @@ class SignupController
         if (!empty($errors)) {
             $_SESSION['signup_errors'] = $errors;
 
-            // Keep what the user typed (key name must match old() in helpers.php)
             $_SESSION['signup_data'] = [
                 'full_name'    => $full_name,
                 'age'          => $age,

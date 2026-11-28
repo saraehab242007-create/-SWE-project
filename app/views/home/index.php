@@ -15,7 +15,7 @@ require_once dirname(__DIR__, 3) . '/core/helpers.php';
 <body>
 <header class="site-header">
   <a class="brand-lockup" href="index.php">
-    <img src="../../../public/assets/logo-mark-light.png" alt="">
+    <img src="/my-app/public/assets/logo-mark-light.png" alt="Professional Training Academy" style="height:56px;width:auto">
     <span>Professional<br>Training Academy</span>
   </a>
   <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-controls="site-nav"><?= icon('menu') ?></button>

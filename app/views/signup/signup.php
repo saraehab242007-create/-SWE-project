@@ -1,6 +1,8 @@
 <?php
 require_once dirname(__DIR__, 3) . '/config/config_session.php';
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+
+$tiers = $tiers ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -64,14 +66,14 @@ require_once dirname(__DIR__, 3) . '/core/helpers.php';
                         <select name="tier" required>
                             <option value="">Choose Tier</option>
 
-                            <?php for ($i = 1; $i <= 4; $i++): ?>
+                            <?php foreach ($tiers as $t): ?>
                                 <option
-                                    value="<?= $i ?>"
-                                    <?= old('tier') == $i ? 'selected' : '' ?>
+                                    value="<?= (int) $t['id'] ?>"
+                                    <?= old('tier') == $t['id'] ? 'selected' : '' ?>
                                 >
-                                    Tier <?= $i ?>
+                                    <?= e($t['name']) ?>
                                 </option>
-                            <?php endfor; ?>
+                            <?php endforeach; ?>
 
                         </select>
                     </div>

@@ -1,18 +1,28 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
 $pageTitle = 'My Profile'; $active = 'profile';
-$fullName = 'Dr. ' . $instructor['first_name'] . ' ' . $instructor['last_name'];
+
+$fullName = trim($instructor['title'] . ' ' . $instructor['first_name'] . ' ' . $instructor['last_name']);
 $initials = strtoupper(substr($instructor['first_name'], 0, 1) . substr($instructor['last_name'], 0, 1));
+$nid      = (string) $instructor['national_id'];
+$maskedId = strlen($nid) > 4 ? str_repeat('*', strlen($nid) - 4) . substr($nid, -4) : $nid;
+$dob      = $instructor['date_of_birth'] ? date('d M Y', strtotime($instructor['date_of_birth'])) : '';
+
+$errors = $errors ?? [];
+$notice = $notice ?? '';
+$error  = $error ?? '';
+
 instructor_header($pageTitle, $active);
 ?>
 <?php if ($notice): ?><div class="alert alert-ok" role="status"><?= icon('check') ?><div><?= e($notice) ?></div></div><?php endif; ?>
+<?php if ($error): ?><div class="alert alert-err" role="alert"><?= icon('alert') ?><div><?= e($error) ?></div></div><?php endif; ?>
 
 <div class="split">
   <section class="card" style="text-align:center">
     <h2><?= e($initials) ?></h2>
     <p><strong><?= e($fullName) ?></strong></p>
     <p style="color:var(--muted)">Instructor · <?= e($instructor['department']) ?></p>
-    <p><span class="badge gold"><?= $instructor['active'] ? 'Active' : 'Inactive' ?></span></p>
+    <p><span class="badge gold"><?= $instructor['is_active'] ? 'Active' : 'Inactive' ?></span></p>
     <p style="color:var(--muted)"><?= (int) $courseCount ?> courses · <?= (int) $traineeCount ?> trainees</p>
   </section>
 
@@ -24,7 +34,7 @@ instructor_header($pageTitle, $active);
           <tbody>
             <tr><th>First name</th><td><?= e($instructor['first_name']) ?></td><th>Last name</th><td><?= e($instructor['last_name']) ?></td></tr>
             <tr><th>Title / Degree</th><td><?= e($instructor['title']) ?></td><th>Gender</th><td><?= e($instructor['gender']) ?></td></tr>
-            <tr><th>National ID</th><td><?= e($instructor['national_id']) ?></td><th>Date of birth</th><td><?= e($instructor['dob']) ?></td></tr>
+            <tr><th>National ID</th><td><?= e($maskedId) ?></td><th>Date of birth</th><td><?= e($dob) ?></td></tr>
             <tr><th>Department</th><td><?= e($instructor['department']) ?></td><th>Username</th><td><?= e($instructor['username']) ?></td></tr>
           </tbody>
         </table>
@@ -33,7 +43,7 @@ instructor_header($pageTitle, $active);
 
     <section class="card">
       <h2>Change password</h2>
-      <form method="post" novalidate>
+      <form method="post" action="<?= BASE_URL ?>/instructor/profile" novalidate>
         <div class="<?= row_class($errors, 'current_password') ?>">
           <label for="current_password">Current password</label>
           <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>

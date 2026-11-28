@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/config/Database.php';
 
 class UserModel
 {
-    // CHANGE THIS to the id of the "trainee" row in your roles table
+    
     private const ROLE_TRAINEE_ID = 3;
 
     private PDO $pdo;
@@ -58,7 +58,7 @@ class UserModel
 
         try {
 
-            // 1) Login record: the email is used as the username
+            
             $stmt = $this->pdo->prepare(
                 "INSERT INTO users (username, password_hash, role_id, is_active)
                  VALUES (?, ?, ?, 1)"
@@ -72,7 +72,7 @@ class UserModel
 
             $users_id = (int) $this->pdo->lastInsertId();
 
-            // 2) Trainee profile linked to that user
+           
             $stmt = $this->pdo->prepare(
                 "INSERT INTO trainees
                 (
