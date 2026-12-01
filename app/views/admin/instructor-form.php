@@ -90,9 +90,7 @@ admin_header($pageTitle, $active, $base);
     </div>
 
     <div class="quick">
-      <?php if (!$isEdit): ?>
-        <button type="button" class="btn btn-ghost btn-sm" id="generate-credentials"><?= icon('key') ?> Generate credentials</button>
-      <?php endif; ?>
+      
       <button type="submit" class="btn btn-navy btn-sm"><?= icon('check') ?> Save</button>
       <a class="btn btn-ghost btn-sm" href="<?= BASE_URL ?>/admin-instructor">Cancel</a>
     </div>
