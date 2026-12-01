@@ -8,7 +8,7 @@ class TraineeAdminModel
 
     public function __construct()
     {
-        $this->pdo = (new Database())->connect();
+        $this->pdo = Database::getInstance()->connect();
     }
 
     public function getAllTrainees(): array

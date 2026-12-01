@@ -1,5 +1,10 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+/**
+ * @var array|null $instructor  Instructor row when editing, null when adding
+ * @var array      $old         Values typed after a failed save
+ * @var array      $errors      Validation messages by field
+ */
 $base = '../'; $active = 'instructors';
 
 $instructor = $instructor ?? null;

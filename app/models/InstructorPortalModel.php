@@ -11,7 +11,7 @@ class InstructorPortalModel
 
     public function __construct()
     {
-        $this->pdo = (new Database())->connect();
+        $this->pdo = Database::getInstance()->connect();
     }
 
     public function getByUserId(int $userId): array|false
@@ -57,7 +57,6 @@ class InstructorPortalModel
                 LEFT JOIN assignments a ON a.offering_id = co.offering_id";
     }
 
-    // Courses the admin assigned to this instructor
     public function getCourses(int $instructorId): array
     {
         $stmt = $this->pdo->prepare(
@@ -70,7 +69,6 @@ class InstructorPortalModel
         return $stmt->fetchAll();
     }
 
-    // One course, only if it belongs to this instructor
     public function getCourse(int $instructorId, int $offeringId): array|false
     {
         $stmt = $this->pdo->prepare(
@@ -100,7 +98,6 @@ class InstructorPortalModel
             ->execute([$text, $offeringId]);
     }
 
-    // Enrolled trainees of a course with their answer and grade
     public function getSubmissions(int $offeringId): array
     {
         $stmt = $this->pdo->prepare(
@@ -126,7 +123,6 @@ class InstructorPortalModel
             ->execute([$grade, $submissionId]);
     }
 
-    // The stored file name, only if the submission belongs to this instructor's course
     public function getSubmissionFile(int $instructorId, int $submissionId): string|false
     {
         $stmt = $this->pdo->prepare(

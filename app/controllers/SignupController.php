@@ -13,6 +13,25 @@ class SignupController
         require dirname(__DIR__) . '/views/signup/signup.php';
     }
 
+    // Ajax endpoint: GET /signup/checkEmail?email=...  ->  {"taken": true|false}
+    public function checkEmail()
+    {
+        header('Content-Type: application/json');
+
+        $email = trim($_GET['email'] ?? '');
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            echo json_encode(['valid' => false, 'taken' => false]);
+            exit;
+        }
+
+        echo json_encode([
+            'valid' => true,
+            'taken' => (new UserModel())->emailExists($email),
+        ]);
+        exit;
+    }
+
     public function store()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -47,7 +66,6 @@ class SignupController
             $errors[] = 'Invalid age';
         }
 
-        // The tier must be one that really exists in the tiers table
         $validTierIds = array_map('intval', array_column((new TierModel())->all(), 'id'));
 
         if (!in_array((int) $tier, $validTierIds, true)) {

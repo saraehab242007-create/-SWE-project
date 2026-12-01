@@ -1,5 +1,15 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+/**
+ * @var array      $modules     Modules to list
+ * @var array      $tiers       Tiers for the dropdowns
+ * @var array      $terms       Allowed terms
+ * @var array|null $editing     Module being edited, or null
+ * @var array      $errors      Validation messages by field
+ * @var string     $notice      Success message
+ * @var string     $error       Error message
+ * @var int        $filterTier  Selected tier filter
+ */
 $base = '../'; $pageTitle = 'Module Management'; $active = 'modules';
 admin_header($pageTitle, $active, $base);
 ?>

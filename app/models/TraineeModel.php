@@ -11,7 +11,7 @@ class TraineeModel
 
     public function __construct()
     {
-        $this->pdo = (new Database())->connect();
+        $this->pdo = Database::getInstance()->connect();
     }
 
     public function getTraineeByUserId(int $userId): array|false
@@ -28,7 +28,6 @@ class TraineeModel
         return $stmt->fetch();
     }
 
-    // All scheduled courses, flagged with whether this trainee is enrolled
     public function getOfferings(int $traineeId): array
     {
         $stmt = $this->pdo->prepare(
@@ -77,7 +76,6 @@ class TraineeModel
         return (int) $stmt->fetchColumn() > 0;
     }
 
-    // True if an enrolled course overlaps a new 2-hour session on this day
     public function hasScheduleConflict(int $traineeId, string $day, string $start): bool
     {
         $stmt = $this->pdo->prepare(
@@ -104,7 +102,6 @@ class TraineeModel
         $stmt->execute([$traineeId, $offeringId]);
     }
 
-    // Registered courses (timetable and dashboard)
     public function getEnrolled(int $traineeId): array
     {
         $stmt = $this->pdo->prepare(
@@ -125,7 +122,6 @@ class TraineeModel
         return $stmt->fetchAll();
     }
 
-    // Registered courses + the instructor's question + this trainee's answer
     public function getAnswerRows(int $traineeId): array
     {
         $stmt = $this->pdo->prepare(
@@ -149,7 +145,6 @@ class TraineeModel
         return $stmt->fetchAll();
     }
 
-    // One enrollment, only if it belongs to this trainee
     public function getAnswerRow(int $traineeId, int $enrollmentId): array|false
     {
         $stmt = $this->pdo->prepare(
@@ -171,7 +166,6 @@ class TraineeModel
         return $stmt->fetch();
     }
 
-    // First upload inserts; a re-upload replaces the previous answer
     public function saveSubmission(int $assignmentId, int $traineeId, string $filePath): void
     {
         $stmt = $this->pdo->prepare(
@@ -196,7 +190,6 @@ class TraineeModel
         )->execute([$assignmentId, $traineeId, $filePath]);
     }
 
-    // Transcript: every registered course with its grade
     public function getTranscript(int $traineeId): array
     {
         $stmt = $this->pdo->prepare(

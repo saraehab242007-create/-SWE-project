@@ -1,10 +1,17 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+/**
+ * @var array  $trainee    Logged-in trainee (includes trainees_name, tier_name)
+ * @var int    $openCount  Courses the trainee can still enroll in
+ * @var array  $enrolled   Registered courses
+ * @var int    $toSubmit   Answers still to upload
+ * @var string $nextClass  Next upcoming class, e.g. "Monday 11:00"
+ */
 $base = '../'; $pageTitle = 'Trainee Dashboard'; $active = 'dashboard';
 trainee_header($pageTitle, $active, $base);
 ?>
 <div class="page-head">
-  <p>Welcome back, <?= e($trainee['trainees_name']) ?>. Next class: <strong><?= e($nextClass) ?></strong>.</p>
+  <p>Welcome back. Next class: <strong><?= e($nextClass) ?></strong>.</p>
 </div>
 
 <div class="stat-grid">

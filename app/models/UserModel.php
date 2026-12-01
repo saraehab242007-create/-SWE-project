@@ -4,15 +4,13 @@ require_once dirname(__DIR__, 2) . '/config/Database.php';
 
 class UserModel
 {
-    
     private const ROLE_TRAINEE_ID = 3;
 
     private PDO $pdo;
 
     public function __construct()
     {
-        $database = new Database();
-        $this->pdo = $database->connect();
+        $this->pdo = Database::getInstance()->connect();
     }
 
     public function emailExists(string $email): bool
@@ -45,6 +43,16 @@ class UserModel
         return $stmt->fetch();
     }
 
+    public function findById(int $id): array|false
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT users_id, username, password_hash FROM users WHERE users_id = ?"
+        );
+        $stmt->execute([$id]);
+
+        return $stmt->fetch();
+    }
+
     public function createUser(
         string $full_name,
         int $age,
@@ -57,8 +65,6 @@ class UserModel
         $this->pdo->beginTransaction();
 
         try {
-
-            
             $stmt = $this->pdo->prepare(
                 "INSERT INTO users (username, password_hash, role_id, is_active)
                  VALUES (?, ?, ?, 1)"
@@ -72,45 +78,20 @@ class UserModel
 
             $users_id = (int) $this->pdo->lastInsertId();
 
-           
             $stmt = $this->pdo->prepare(
                 "INSERT INTO trainees
-                (
-                    trainees_name,
-                    trainees_age,
-                    trainees_email,
-                    trainees_phone,
-                    users_id,
-                    tier_id
-                )
+                (trainees_name, trainees_age, trainees_email, trainees_phone, users_id, tier_id)
                 VALUES (?, ?, ?, ?, ?, ?)"
             );
 
-            $stmt->execute([
-                $full_name,
-                $age,
-                $email,
-                $phone,
-                $users_id,
-                $tier
-            ]);
+            $stmt->execute([$full_name, $age, $email, $phone, $users_id, $tier]);
 
             $this->pdo->commit();
 
         } catch (PDOException $e) {
-
             $this->pdo->rollBack();
             throw $e;
         }
-    }
-        public function findById(int $id): array|false
-    {
-        $stmt = $this->pdo->prepare(
-            "SELECT users_id, username, password_hash FROM users WHERE users_id = ?"
-        );
-        $stmt->execute([$id]);
-
-        return $stmt->fetch();
     }
 
     public function updatePassword(int $id, string $password): void

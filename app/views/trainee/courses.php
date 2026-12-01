@@ -1,5 +1,11 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+/**
+ * @var array  $trainee  Logged-in trainee (includes tier_name, tier_id)
+ * @var array  $courses  Scheduled courses with is_enrolled flag
+ * @var string $notice   Success message
+ * @var string $error    Error message
+ */
 $base = '../'; $pageTitle = 'Available Courses'; $active = 'courses';
 trainee_header($pageTitle, $active, $base);
 

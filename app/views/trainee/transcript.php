@@ -1,5 +1,9 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+/**
+ * @var array $trainee  Logged-in trainee (includes trainees_name, tier_name)
+ * @var array $rows     Registered courses with grades
+ */
 $base = '../'; $pageTitle = 'Transcript'; $active = 'transcript';
 trainee_header($pageTitle, $active, $base);
 
@@ -15,7 +19,7 @@ $average = $grades ? round(array_sum($grades) / count($grades), 1) : null;
 ?>
 <div class="page-head">
   <p>
-    <?= e($trainee['trainees_name']) ?> · <?= count($rows) ?> registered course(s)
+     <?= count($rows) ?> registered course(s)
     <?php if ($average !== null): ?> · Average grade: <strong><?= e($average) ?> / 100</strong><?php endif; ?>
   </p>
 </div>

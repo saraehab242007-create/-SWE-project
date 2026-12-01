@@ -10,10 +10,9 @@ class InstructorModel
 
     public function __construct()
     {
-        $this->pdo = (new Database())->connect();
+        $this->pdo = Database::getInstance()->connect();
     }
 
-    // List instructors, optionally filtered by name/username and department
     public function all(string $q = '', string $dept = ''): array
     {
         $sql = "SELECT i.instructor_id AS id, i.first_name, i.last_name, i.title,
@@ -42,9 +41,6 @@ class InstructorModel
         return $stmt->fetchAll();
     }
 
-
-
-       
     public function recent(int $limit = 3): array
     {
         $stmt = $this->pdo->prepare(
@@ -163,7 +159,6 @@ class InstructorModel
                 $id,
             ]);
 
-            // Only change the password if a new one was typed
             if (($d['password'] ?? '') !== '') {
                 $stmt = $this->pdo->prepare(
                     "UPDATE users u

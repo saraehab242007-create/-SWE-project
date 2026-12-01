@@ -2,6 +2,9 @@
 require_once dirname(__DIR__, 3) . '/config/config_session.php';
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
 
+/**
+ * @var array $tiers  Tiers loaded from the database
+ */
 $tiers = $tiers ?? [];
 ?>
 <!DOCTYPE html>
@@ -84,6 +87,7 @@ $tiers = $tiers ?? [];
 
                     <input
                         type="email"
+                        id="email"
                         name="email"
                         placeholder="Email Address"
                         value="<?= old('email') ?>"
@@ -91,6 +95,7 @@ $tiers = $tiers ?? [];
                         required
                     >
                 </div>
+                <div id="email-hint" style="font-size:.85rem;margin:-.4rem 0 .8rem;min-height:1.1em" aria-live="polite"></div>
 
                 <div class="field">
                     <?= icon('phone') ?>
@@ -172,6 +177,42 @@ $tiers = $tiers ?? [];
 <?php clear_signup_data(); ?>
 
 <script src="/my-app/public/js/app.js"></script>
+
+<script>
+// Ajax: check the email in the background, without reloading the page
+(function () {
+  const input = document.getElementById('email');
+  const hint  = document.getElementById('email-hint');
+  let timer;
+
+  async function check() {
+    const email = input.value.trim();
+
+    if (email === '') { hint.textContent = ''; return; }
+
+    try {
+      const res  = await fetch('<?= BASE_URL ?>/signup/checkEmail?email=' + encodeURIComponent(email));
+      const data = await res.json();
+
+      if (!data.valid) {
+        hint.textContent = 'Enter a valid email address.';
+        hint.style.color = '#a32d2d';
+      } else if (data.taken) {
+        hint.textContent = 'This email is already registered.';
+        hint.style.color = '#a32d2d';
+      } else {
+        hint.textContent = 'This email is available.';
+        hint.style.color = '#3b6d11';
+      }
+    } catch (e) {
+      hint.textContent = '';
+    }
+  }
+
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 400); });
+  input.addEventListener('blur', check);
+})();
+</script>
 
 </body>
 </html>

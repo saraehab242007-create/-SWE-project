@@ -8,8 +8,7 @@ class TierModel
 
     public function __construct()
     {
-        $database = new Database();
-        $this->pdo = $database->connect();
+        $this->pdo = Database::getInstance()->connect();
     }
 
     public function all(): array

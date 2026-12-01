@@ -1,5 +1,10 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+/**
+ * @var array  $classes  Registered courses
+ * @var string $notice   Success message
+ * @var string $error    Error message
+ */
 $base = '../'; $pageTitle = 'My Timetable'; $active = 'timetable';
 trainee_header($pageTitle, $active, $base);
 
