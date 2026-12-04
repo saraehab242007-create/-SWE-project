@@ -13,7 +13,7 @@ $notice  = $notice ?? '';
 $error   = $error ?? '';
 
 $days      = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
-$firstHour = 9;
+$firstHour = 8;
 $lastHour  = 16;
 
 // Place each class on the grid; a 2-hour class spans two rows
