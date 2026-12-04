@@ -2,12 +2,34 @@
 
 require_once dirname(__DIR__) . '/helper/SignupValidator.php';
 require_once dirname(__DIR__) . '/models/UserModel.php';
+require_once dirname(__DIR__) . '/models/TierModel.php';
 
 class SignupController
 {
     public function index()
     {
+        $tiers = (new TierModel())->all();
+
         require dirname(__DIR__) . '/views/signup/signup.php';
+    }
+
+    // Ajax endpoint: GET /signup/checkEmail?email=...  ->  {"taken": true|false}
+    public function checkEmail()
+    {
+        header('Content-Type: application/json');
+
+        $email = trim($_GET['email'] ?? '');
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            echo json_encode(['valid' => false, 'taken' => false]);
+            exit;
+        }
+
+        echo json_encode([
+            'valid' => true,
+            'taken' => (new UserModel())->emailExists($email),
+        ]);
+        exit;
     }
 
     public function store()
@@ -44,7 +66,9 @@ class SignupController
             $errors[] = 'Invalid age';
         }
 
-        if (SignupValidator::isTierInvalid($tier)) {
+        $validTierIds = array_map('intval', array_column((new TierModel())->all(), 'id'));
+
+        if (!in_array((int) $tier, $validTierIds, true)) {
             $errors[] = 'Invalid tier';
         }
 
@@ -61,7 +85,6 @@ class SignupController
         if (!empty($errors)) {
             $_SESSION['signup_errors'] = $errors;
 
-           
             $_SESSION['signup_data'] = [
                 'full_name'    => $full_name,
                 'age'          => $age,

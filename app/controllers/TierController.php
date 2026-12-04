@@ -69,31 +69,35 @@ class TierController extends Controller
         $this->tiers->update($id, $name, $description);
         $this->backToList('Tier saved.');
     }
-
-    public function delete()
+///////
+   public function delete()
     {
         $this->requirePost();
 
+        header('Content-Type: application/json');
         $id = (int) ($_POST['id'] ?? 0);
 
-        if ($id <= 0) {
-            $this->backToList();
-        }
-
         if ($this->tiers->moduleCount($id) > 0) {
-            $this->backToList(null, 'This tier still has modules. Delete or move its modules first.');
+            echo json_encode([
+                'ok'      => false,
+                'message' => 'This tier still has modules. Delete or move its modules first.'
+            ]);
+            exit;
         }
 
         try {
             $this->tiers->delete($id);
+            echo json_encode(['ok' => true]);
         } catch (PDOException $e) {
-            error_log('Tier delete failed: ' . $e->getMessage());
-            $this->backToList(null, 'This tier is still in use, so it cannot be deleted.');
+            echo json_encode([
+                'ok'      => false,
+                'message' => 'This tier is still in use, so it cannot be deleted.'
+            ]);
         }
 
-        $this->backToList('Tier deleted.');
+        exit;
     }
-
+///////
     private function validate(string $name, string $description, int $id): array
     {
         $errors = [];

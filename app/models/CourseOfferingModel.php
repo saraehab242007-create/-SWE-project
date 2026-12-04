@@ -8,7 +8,7 @@ class CourseOfferingModel
 
     public function __construct()
     {
-        $this->pdo = (new Database())->connect();
+        $this->pdo = Database::getInstance()->connect();
     }
 
     public function getModules(): array
@@ -41,9 +41,8 @@ class CourseOfferingModel
         );
         return $stmt->fetchAll();
     }
-
-    // Prevent double-booking rooms or instructors in overlapping 2-hour slots
-    public function hasConflict(string $dayOfWeek, string $startTime, int $roomId, int $instructorId): array
+////////
+    public function hasConflict(string $dayOfWeek, string $startTime, int $roomId, int $instructorId, int $ignoreId = 0): array
     {
         $conflicts = [];
 
@@ -51,10 +50,11 @@ class CourseOfferingModel
                     FROM Course_offering
                     WHERE day_of_week = ?
                       AND room_id = ?
+                      AND offering_id != ?
                       AND start_time < ADDTIME(?, '02:00:00')
                       AND end_time > ?";
         $stmtRoom = $this->pdo->prepare($sqlRoom);
-        $stmtRoom->execute([$dayOfWeek, $roomId, $startTime, $startTime]);
+        $stmtRoom->execute([$dayOfWeek, $roomId, $ignoreId, $startTime, $startTime]);
         if ((int) $stmtRoom->fetchColumn() > 0) {
             $conflicts['room_id'] = 'This room is already booked during an overlapping 2-hour time slot.';
         }
@@ -63,17 +63,18 @@ class CourseOfferingModel
                     FROM Course_offering
                     WHERE day_of_week = ?
                       AND instructor_id = ?
+                      AND offering_id != ?
                       AND start_time < ADDTIME(?, '02:00:00')
                       AND end_time > ?";
         $stmtInst = $this->pdo->prepare($sqlInst);
-        $stmtInst->execute([$dayOfWeek, $instructorId, $startTime, $startTime]);
+        $stmtInst->execute([$dayOfWeek, $instructorId, $ignoreId, $startTime, $startTime]);
         if ((int) $stmtInst->fetchColumn() > 0) {
             $conflicts['instructor_id'] = 'This instructor is already assigned in this time';
         }
 
         return $conflicts;
     }
-
+///////
     public function create(array $data): void
     {
         $stmt = $this->pdo->prepare(
@@ -115,4 +116,35 @@ class CourseOfferingModel
 
         return $this->pdo->query($sql)->fetchAll();
     }
+    //////
+    public function findById(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare("SELECT * FROM Course_offering WHERE offering_id = ?");
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function update(int $id, array $data): void
+    {
+        $stmt = $this->pdo->prepare(
+            "UPDATE Course_offering
+             SET module_id = ?, instructor_id = ?, room_id = ?, day_of_week = ?, start_time = ?
+             WHERE offering_id = ?"
+        );
+        $stmt->execute([
+            $data['module_id'],
+            $data['instructor_id'],
+            $data['room_id'],
+            $data['day_of_week'],
+            $data['start_time'],
+            $id,
+        ]);
+    }
+
+    public function delete(int $id): void
+    {
+        $stmt = $this->pdo->prepare("DELETE FROM Course_offering WHERE offering_id = ?");
+        $stmt->execute([$id]);
+    }
+    //////
 }

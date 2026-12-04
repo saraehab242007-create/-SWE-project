@@ -1,0 +1,48 @@
+[33m68e2618[m[33m ([m[1;36mHEAD[m[33m)[m Initial commit
+[33me12661f[m Describe your changes
+[33mb115e3e[m Update course offerings and trainees view
+[33m20e2101[m Update app.js
+[33m625b331[m Fix PHP opening tag in ModuleModel.php
+[33m3ae1a23[m Fix PHP opening tag in InstructorModel.php
+[33m15ecd18[m Refactor InstructorController with sample data methods
+[33m7bf7fc0[m Update AdminInstructorController.php
+[33m90bde98[m Update AdminController.php
+[33me270a4e[m Merge remote admin updates with trainee
+[33mebe8f72[m Trainee pages
+[33m559b4df[m Merge pull request #1 from saraehab242007-create/feature/admin-management
+[33m0bfb679[m[33m ([m[1;31morigin/feature/admin-management[m[33m)[m Add Instructor management connected to the database
+[33m508c504[m Add Module management connected to the database
+[33m8f09e08[m Add Tier management connected to the database
+[33m875fbad[m Move trainee files into app/views/trainee
+[33mcbf286a[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m Updated project
+[33mf65f5f4[m Merge teammate files
+[33md1c5b4d[m Initial commit
+[33m90ef501[m Delete git
+[33mac97268[m Delete style.css
+[33m8830d22[m Delete logo.png
+[33m000002e[m Delete login.html
+[33me9598a0[m Delete index.html
+[33mda97cfd[m Delete building.jpg
+[33m7968cd2[m MVC
+[33md0b1b40[m Initial commit
+[33m667c82b[m Initial commit
+[33m863a784[m Delete Instructor.html
+[33m9d9a57c[m Initial commit
+[33m1c03cf0[m Initial commit
+[33md21e837[m Add files via upload
+[33m9bbee25[m Delete style.css
+[33m7a52341[m Delete logo.png
+[33mc8a874e[m Delete index.html
+[33md002daa[m Delete building.jpg
+[33m3c66ff9[m Add files via upload
+[33mdfdb44a[m Delete logo-icon.png
+[33m2bcf014[m Delete building.jpg
+[33mad47cd3[m Delete logo-white.png
+[33m136503b[m Delete index.html
+[33maa00c8b[m Delete logo.png
+[33m9ce488c[m Delete style.css
+[33mc76ea2f[m Add files via upload
+[33m028adbf[m Add files via upload
+[33m8c9b470[m Add files via upload
+[33m0dbe392[m version1
+[33m7aca15a[m Initial commit

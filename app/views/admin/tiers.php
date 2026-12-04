@@ -1,5 +1,14 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
+/**
+ * @var array       $tiers
+ * @var array|null  $editing
+ * @var array       $errors
+ * @var string      $notice
+ * @var string      $error
+ * @var int         $max
+ * @var bool        $full
+ */
 $base = '../'; $pageTitle = 'Tier Management'; $active = 'tiers';
 admin_header($pageTitle, $active, $base);
 ?>

@@ -4,21 +4,29 @@ require_once dirname(__DIR__) . '/models/TraineeModel.php';
 
 class TraineeController extends Controller
 {
-    private $model;
+    private const MAX_UPLOAD_BYTES = 2097152;   // 2 MB (XAMPP's default PHP limit)
+    private const ALLOWED_EXT      = ['pdf', 'doc', 'docx', 'txt'];
+    private const DAY_NUMBER       = [
+        'Sunday' => 0, 'Monday' => 1, 'Tuesday' => 2, 'Wednesday' => 3,
+        'Thursday' => 4, 'Friday' => 5, 'Saturday' => 6,
+    ];
+
+    private TraineeModel $model;
+    private array $trainee;
 
     public function __construct()
     {
         $this->requireRole([3]);
         $this->model = new TraineeModel();
-    }
 
-    private function getLoggedInTrainee()
-    {
-        $userId = 0;
-        if (isset($_SESSION['user_id'])) {
-            $userId = $_SESSION['user_id'];
+        $trainee = $this->model->getTraineeByUserId((int) $_SESSION['user_id']);
+
+        if (!$trainee) {
+            http_response_code(403);
+            exit('Your trainee profile was not found. Please contact the admin.');
         }
-        return $this->model->getTraineeByUserId($userId);
+
+        $this->trainee = $trainee;
     }
 
     public function index()
@@ -28,123 +36,234 @@ class TraineeController extends Controller
 
     public function dashboard()
     {
-        $trainee = $this->getLoggedInTrainee();
-        $qualifiedCount = 0;
-        $enrolledCount = 0;
-        $nextClass = 'No classes yet';
+        $id     = (int) $this->trainee['trainees_id'];
+        $tierId = (int) $this->trainee['tier_id'];
 
-        if ($trainee) {
-            $traineeId = $trainee['trainees_id'];
-            $tierId = $trainee['tier_id'];
-
-            $offeringsResult = $this->model->getAllOfferings();
-            while ($course = $offeringsResult->fetch()) {
-                $isEnrolled = $this->model->isEnrolled($traineeId, $course['offering_id']);
-                if ($course['tier_id'] <= $tierId && $isEnrolled == false) {
-                    $qualifiedCount = $qualifiedCount + 1;
-                }
+        $openCount = 0;
+        foreach ($this->model->getOfferings($id) as $course) {
+            if (!$course['is_enrolled'] && (int) $course['tier_id'] <= $tierId) {
+                $openCount++;
             }
+        }
 
-            $enrolledResult = $this->model->getEnrolledOfferings($traineeId);
-            while ($row = $enrolledResult->fetch()) {
-                if ($enrolledCount == 0) {
-                    $nextClass = $row['day_of_week'] . ' ' . $row['start_time'];
-                }
-                $enrolledCount = $enrolledCount + 1;
+        $enrolled = $this->model->getEnrolled($id);
+
+        $toSubmit = 0;
+        foreach ($this->model->getAnswerRows($id) as $row) {
+            if ($row['question_text'] !== null && $row['submission_id'] === null) {
+                $toSubmit++;
             }
         }
 
         $this->view('trainee/dashboard', [
-            'trainee'        => $trainee,
-            'qualifiedCount' => $qualifiedCount,
-            'enrolledCount'  => $enrolledCount,
-            'nextClass'      => $nextClass,
+            'trainee'   => $this->trainee,
+            'openCount' => $openCount,
+            'enrolled'  => $enrolled,
+            'toSubmit'  => $toSubmit,
+            'nextClass' => $this->nextClass($enrolled),
         ]);
     }
 
     public function courses()
     {
-        $trainee = $this->getLoggedInTrainee();
-        $traineeTierId = 0;
-        $traineeId = 0;
-
-        if ($trainee) {
-            $traineeTierId = $trainee['tier_id'];
-            $traineeId = $trainee['trainees_id'];
-        }
-
-        $result = $this->model->getAllOfferingsWithStatus($traineeId);
-
-        $errorMessage = '';
-        if (isset($_SESSION['enroll_error'])) {
-            $errorMessage = $_SESSION['enroll_error'];
-            unset($_SESSION['enroll_error']);
-        }
+        [$notice, $error] = $this->flash();
 
         $this->view('trainee/courses', [
-            'traineeTierId' => $traineeTierId,
-            'result'        => $result,
-            'errorMessage'  => $errorMessage,
+            'trainee' => $this->trainee,
+            'courses' => $this->model->getOfferings((int) $this->trainee['trainees_id']),
+            'notice'  => $notice,
+            'error'   => $error,
         ]);
     }
 
     public function enroll()
     {
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-            header('Location: /my-app/public/trainee/courses');
-            exit;
+        $this->requirePost('/trainee/courses');
+
+        $traineeId  = (int) $this->trainee['trainees_id'];
+        $offeringId = (int) ($_POST['offering_id'] ?? 0);
+        $offering   = $offeringId > 0 ? $this->model->getOfferingById($offeringId) : false;
+
+        if (!$offering) {
+            $this->back('/trainee/courses', null, 'Invalid course.');
         }
 
-        $trainee = $this->getLoggedInTrainee();
-        $offeringId = 0;
-        if (isset($_POST['offering_id'])) {
-            $offeringId = $_POST['offering_id'];
-        }
-
-        $offering = $this->model->getOfferingById($offeringId);
-
-        if (!$trainee || !$offering) {
-            $_SESSION['enroll_error'] = 'Invalid course or trainee profile.';
-            header('Location: /my-app/public/trainee/courses');
-            exit;
-        }
-
-        $traineeId = $trainee['trainees_id'];
-
-        if ($offering['tier_id'] > $trainee['tier_id']) {
-            $_SESSION['enroll_error'] = 'Locked: Your current level is ' . $trainee['tier_name'] . '.';
-            header('Location: /my-app/public/trainee/courses');
-            exit;
+        if ((int) $offering['tier_id'] > (int) $this->trainee['tier_id']) {
+            $this->back('/trainee/courses', null, 'Locked: your current level is ' . $this->trainee['tier_name'] . '.');
         }
 
         if ($this->model->isEnrolled($traineeId, $offeringId)) {
-            $_SESSION['enroll_error'] = 'You are already enrolled in ' . $offering['module_name'] . '.';
-            header('Location: /my-app/public/trainee/courses');
-            exit;
+            $this->back('/trainee/courses', null, 'You are already enrolled in ' . $offering['module_name'] . '.');
         }
 
         if ($this->model->hasScheduleConflict($traineeId, $offering['day_of_week'], $offering['start_time'])) {
-            $_SESSION['enroll_error'] = 'Schedule Conflict! You already have a class on ' . $offering['day_of_week'] . ' at ' . $offering['start_time'] . '.';
-            header('Location: /my-app/public/trainee/courses');
-            exit;
+            $this->back(
+                '/trainee/courses',
+                null,
+                'Schedule conflict: you already have a class on ' . $offering['day_of_week']
+                . ' that overlaps ' . substr($offering['start_time'], 0, 5) . '.'
+            );
         }
 
-        $this->model->enrollTrainee($traineeId, $offeringId);
-        header('Location: /my-app/public/trainee/timetable');
-        exit;
+        try {
+            $this->model->enroll($traineeId, $offeringId);
+        } catch (PDOException $e) {
+            error_log('Enroll failed: ' . $e->getMessage());
+            $this->back('/trainee/courses', null, 'Could not enroll, please try again.');
+        }
+
+        $this->back('/trainee/timetable', 'You are now enrolled in ' . $offering['module_name'] . '.');
     }
 
     public function timetable()
     {
-        $trainee = $this->getLoggedInTrainee();
-        $enrolledResult = null;
-
-        if ($trainee) {
-            $enrolledResult = $this->model->getEnrolledOfferings($trainee['trainees_id']);
-        }
+        [$notice, $error] = $this->flash();
 
         $this->view('trainee/timetable', [
-            'enrolledResult' => $enrolledResult,
+            'classes' => $this->model->getEnrolled((int) $this->trainee['trainees_id']),
+            'notice'  => $notice,
+            'error'   => $error,
         ]);
+    }
+
+    public function answers()
+    {
+        [$notice, $error] = $this->flash();
+
+        $this->view('trainee/answers', [
+            'rows'   => $this->model->getAnswerRows((int) $this->trainee['trainees_id']),
+            'notice' => $notice,
+            'error'  => $error,
+        ]);
+    }
+
+    public function upload()
+    {
+        $this->requirePost('/trainee/answers');
+
+        $traineeId    = (int) $this->trainee['trainees_id'];
+        $enrollmentId = (int) ($_POST['enrollment_id'] ?? 0);
+        $row = $enrollmentId > 0 ? $this->model->getAnswerRow($traineeId, $enrollmentId) : false;
+
+        if (!$row || $row['assignment_id'] === null) {
+            $this->back('/trainee/answers', null, 'Invalid course, or no question has been added yet.');
+        }
+
+        if ($row['grade'] !== null) {
+            $this->back('/trainee/answers', null, 'This answer has already been graded and cannot be changed.');
+        }
+
+        $file = $_FILES['answer_file'] ?? null;
+
+        if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
+            $tooBig = in_array($file['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
+            $this->back('/trainee/answers', null, $tooBig ? 'The file is too large (max 2 MB).' : 'Choose a file to upload.');
+        }
+
+        if ($file['size'] > self::MAX_UPLOAD_BYTES) {
+            $this->back('/trainee/answers', null, 'The file is too large (max 2 MB).');
+        }
+
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+        if (!in_array($ext, self::ALLOWED_EXT, true)) {
+            $this->back('/trainee/answers', null, 'Allowed file types: PDF, DOC, DOCX, TXT.');
+        }
+
+        $dir = dirname(__DIR__, 2) . '/storage/answers';
+
+        if (!is_dir($dir) && !mkdir($dir, 0775, true)) {
+            $this->back('/trainee/answers', null, 'Could not store the file. Please contact the admin.');
+        }
+
+        // Stored as "<random>_<original name>" so the original name can be shown later
+        $base   = pathinfo($file['name'], PATHINFO_FILENAME);
+        $safe   = substr(preg_replace('/[^A-Za-z0-9_-]/', '_', $base), 0, 80);
+        $stored = bin2hex(random_bytes(8)) . '_' . ($safe !== '' ? $safe : 'answer') . '.' . $ext;
+
+        if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $stored)) {
+            $this->back('/trainee/answers', null, 'Could not store the file. Please try again.');
+        }
+
+        try {
+            $this->model->saveSubmission((int) $row['assignment_id'], $traineeId, $stored);
+        } catch (PDOException $e) {
+            error_log('Save answer failed: ' . $e->getMessage());
+            @unlink($dir . '/' . $stored);
+            $this->back('/trainee/answers', null, 'Could not save your answer, please try again.');
+        }
+
+        // Replaced an earlier upload: remove the old file
+        if (!empty($row['file_path'])) {
+            @unlink($dir . '/' . basename($row['file_path']));
+        }
+
+        $this->back('/trainee/answers', 'Your answer was uploaded.');
+    }
+
+    public function transcript()
+    {
+        $this->view('trainee/transcript', [
+            'trainee' => $this->trainee,
+            'rows'    => $this->model->getTranscript((int) $this->trainee['trainees_id']),
+        ]);
+    }
+
+    // ---- helpers ----
+
+    // Next upcoming class this week, e.g. "Monday 11:00"
+    private function nextClass(array $classes): string
+    {
+        if (!$classes) {
+            return 'No classes yet';
+        }
+
+        $now   = (int) date('w') * 1440 + (int) date('G') * 60 + (int) date('i');
+        $best  = null;
+        $first = null;
+
+        foreach ($classes as $c) {
+            $day   = self::DAY_NUMBER[$c['day_of_week']] ?? 0;
+            $min   = $day * 1440 + (int) substr($c['start_time'], 0, 2) * 60 + (int) substr($c['start_time'], 3, 2);
+            $label = $c['day_of_week'] . ' ' . substr($c['start_time'], 0, 5);
+
+            if ($first === null || $min < $first[0]) {
+                $first = [$min, $label];
+            }
+            if ($min >= $now && ($best === null || $min < $best[0])) {
+                $best = [$min, $label];
+            }
+        }
+
+        return ($best ?? $first)[1];
+    }
+
+    private function flash(): array
+    {
+        $notice = $_SESSION['flash_ok'] ?? '';
+        $error  = $_SESSION['flash_error'] ?? '';
+        unset($_SESSION['flash_ok'], $_SESSION['flash_error']);
+
+        return [$notice, $error];
+    }
+
+    private function requirePost(string $backTo): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->back($backTo);
+        }
+    }
+
+    private function back(string $path, ?string $ok = null, ?string $error = null): void
+    {
+        if ($ok !== null) {
+            $_SESSION['flash_ok'] = $ok;
+        }
+        if ($error !== null) {
+            $_SESSION['flash_error'] = $error;
+        }
+
+        header('Location: ' . BASE_URL . $path);
+        exit;
     }
 }

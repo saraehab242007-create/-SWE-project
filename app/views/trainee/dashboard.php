@@ -1,45 +1,54 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
-$base = '/my-app/public/';
-$pageTitle = 'Trainee Dashboard';
-$active = 'dashboard';
+/**
+ * @var array  $trainee    Logged-in trainee (includes trainees_name, tier_name)
+ * @var int    $openCount  Courses the trainee can still enroll in
+ * @var array  $enrolled   Registered courses
+ * @var int    $toSubmit   Answers still to upload
+ * @var string $nextClass  Next upcoming class, e.g. "Monday 11:00"
+ */
+$base = '../'; $pageTitle = 'Trainee Dashboard'; $active = 'dashboard';
 trainee_header($pageTitle, $active, $base);
-
-if (!isset($trainee)) {
-    $trainee = ['tier_name' => 'Unassigned'];
-}
-if (!isset($qualifiedCount)) {
-    $qualifiedCount = 0;
-}
-if (!isset($enrolledCount)) {
-    $enrolledCount = 0;
-}
-if (!isset($nextClass)) {
-    $nextClass = 'No classes yet';
-}
 ?>
-
-<div class="banner">
-  <h1>Welcome to Professional Training Academy</h1>
+<div class="page-head">
+  <p>Welcome back. Next class: <strong><?= e($nextClass) ?></strong>.</p>
 </div>
 
-<section id="dashboard">
-  <h2>
-    Trainee Dashboard
-    <span class="tag">Assigned Level: <?php echo htmlspecialchars($trainee['tier_name']); ?></span>
-  </h2>
+<div class="stat-grid">
+  <div class="stat"><?= icon('layers') ?><div><b><?= e($trainee['tier_name']) ?></b><span>Your level</span></div></div>
+  <div class="stat"><?= icon('book') ?><div><b><?= (int) $openCount ?></b><span>Open courses</span></div></div>
+  <div class="stat"><?= icon('check') ?><div><b><?= count($enrolled) ?></b><span>Enrolled courses</span></div></div>
+  <div class="stat"><?= icon('edit') ?><div><b><?= (int) $toSubmit ?></b><span>Answers to submit</span></div></div>
+</div>
 
-  <div class="grid">
-    <div class="card">
-      <strong>Qualified Courses:</strong> <?php echo $qualifiedCount; ?> Open
+<div class="two-col">
+  <section class="card">
+    <h2>Quick actions</h2>
+    <div class="quick">
+      <a class="btn btn-navy btn-sm" href="<?= BASE_URL ?>/trainee/courses"><?= icon('book') ?> Available courses</a>
+      <a class="btn btn-navy btn-sm" href="<?= BASE_URL ?>/trainee/answers"><?= icon('edit') ?> Submit answers</a>
+      <a class="btn btn-ghost btn-sm" href="<?= BASE_URL ?>/trainee/timetable">My timetable</a>
+      <a class="btn btn-ghost btn-sm" href="<?= BASE_URL ?>/trainee/transcript">Transcript</a>
     </div>
-    <div class="card">
-      <strong>Enrolled:</strong> <?php echo $enrolledCount; ?> Course(s)
-    </div>
-    <div class="card">
-      <strong>Next Class:</strong> <?php echo htmlspecialchars($nextClass); ?>
-    </div>
-  </div>
-</section>
+  </section>
 
+  <section class="card">
+    <h2>My classes</h2>
+    <div class="table-wrap" style="border:0">
+      <table style="min-width:0">
+        <tbody>
+        <?php foreach (array_slice($enrolled, 0, 5) as $c): ?>
+          <tr>
+            <td><strong><?= e($c['module_code']) ?></strong> <?= e($c['module_name']) ?></td>
+            <td><span class="badge"><?= e(substr($c['day_of_week'], 0, 3) . ' ' . time_range($c['start_time'], $c['end_time'])) ?></span></td>
+          </tr>
+        <?php endforeach; ?>
+        <?php if (!$enrolled): ?>
+          <tr><td><div class="empty"><b>No classes yet</b>Enroll in a course to see it here.</div></td></tr>
+        <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
 <?php trainee_footer($base); ?>

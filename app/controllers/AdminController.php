@@ -12,7 +12,7 @@ class AdminController extends Controller
 
     public function index()
     {
-        $pdo = (new Database())->connect();
+        $pdo = Database::getInstance()->connect();
 
         $this->view('admin/dashboard', [
             'tierCount'       => $this->countRows($pdo, 'Tiers'),

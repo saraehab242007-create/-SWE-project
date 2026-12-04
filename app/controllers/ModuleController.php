@@ -81,27 +81,27 @@ class ModuleController extends Controller
 
         $this->backToList('Module saved.');
     }
-
-    public function delete()
+//////////
+  public function delete()
     {
         $this->requirePost();
 
+        header('Content-Type: application/json');
         $id = (int) ($_POST['id'] ?? 0);
-
-        if ($id <= 0) {
-            $this->backToList();
-        }
 
         try {
             $this->modules->delete($id);
+            echo json_encode(['ok' => true]);
         } catch (PDOException $e) {
-            error_log('Module delete failed: ' . $e->getMessage());
-            $this->backToList(null, 'This module is already used by a course, so it cannot be deleted.');
+            echo json_encode([
+                'ok'      => false,
+                'message' => 'Cannot delete this module (linked to courses).'
+            ]);
         }
 
-        $this->backToList('Module deleted.');
+        exit;
     }
-
+//////////
     private function input(): array
     {
         return [

@@ -42,6 +42,7 @@ function require_role(string $role, string $base = '../'): void
 }
 
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+
 function old(string $key, string $default = ''): string
 {
     $v = $_POST[$key] ?? $_SESSION['signup_data'][$key] ?? $default;
@@ -74,6 +75,26 @@ function field_error(array $errors, string $key): string {
 
 function row_class(array $errors, string $key): string {
     return isset($errors[$key]) ? 'form-row invalid' : 'form-row';
+}
+
+// "08:00:00" + "10:00:00" -> "08:00 - 10:00" (end defaults to start + 2 hours)
+function time_range(?string $start, ?string $end = null): string {
+    if (!$start) {
+        return '';
+    }
+
+    $from = substr($start, 0, 5);
+    $to   = $end ? substr($end, 0, 5) : date('H:i', strtotime($start . ' +2 hours'));
+
+    return $from . ' - ' . $to;
+}
+
+// "a1b2c3d4e5f60718_report.pdf" -> "report.pdf"
+function answer_name(?string $path): string {
+    $name = basename((string) $path);
+    $pos  = strpos($name, '_');
+
+    return $pos === false ? $name : substr($name, $pos + 1);
 }
 
 function icon(string $name, string $extra = ''): string {
@@ -115,6 +136,11 @@ $DEPARTMENTS = ['Information Technology', 'Business Administration', 'Engineerin
 
 $TRAINEE_COUNT = 0;
 
+
+/* ------------------------------------------------------------------
+   Admin layout
+------------------------------------------------------------------ */
+
 function admin_header(string $pageTitle, string $active, string $base = '../'): void {
     require_role('admin', $base);
     $user = current_user();
@@ -125,7 +151,7 @@ function admin_header(string $pageTitle, string $active, string $base = '../'): 
         'modules'     => ['Modules',     $root . '/module',            'book'],
         'instructors' => ['Instructors', $root . '/admin-instructor',  'person'],
         'trainees'    => ['Trainees',    $root . '/admin-trainee',     'users'],
-       'offerings'   => ['Schedule',    $root . '/course-offering',   'layers'],
+        'offerings'   => ['Schedule',    $root . '/course-offering',   'layers'],
     ];
 ?>
 <!DOCTYPE html>
@@ -144,7 +170,7 @@ function admin_header(string $pageTitle, string $active, string $base = '../'): 
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <a class="brand-lockup" href="<?= $root ?>/admin">
-        <img src="<?= $root ?>/assets/img/logo-mark-light.png" alt="">
+        <img src="<?= $root ?>/assets/logo-mark-light.png" alt="Professional Training Academy">
         <span>Professional<br>Training Academy</span>
       </a>
     </div>
@@ -180,6 +206,149 @@ function admin_footer(string $base = '../'): void {
 <?php
 }
 
+
+/* ------------------------------------------------------------------
+   Instructor layout
+------------------------------------------------------------------ */
+
+function instructor_header(string $pageTitle, string $active): void {
+    require_role('instructor');
+    $user = current_user();
+    $root = '/my-app/public';
+    $nav = [
+        'dashboard' => ['Dashboard',  $root . '/instructor',           'dashboard'],
+        'courses'   => ['My Courses', $root . '/instructor/courses',   'book'],
+        'question'  => ['Question',   $root . '/instructor/question',  'edit'],
+        'gradebook' => ['Gradebook',  $root . '/instructor/gradebook', 'check'],
+        'profile'   => ['Profile',    $root . '/instructor/profile',   'person'],
+    ];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($pageTitle) ?> | Professional Training Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= $root ?>/css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a class="brand-lockup" href="<?= $root ?>/instructor">
+        <img src="<?= $root ?>/assets/logo-mark-light.png" alt="Professional Training Academy">
+        <span>Professional<br>Training Academy</span>
+      </a>
+    </div>
+    <nav class="side-nav" aria-label="Instructor">
+      <div class="group">Teaching</div>
+      <?php foreach ($nav as $key => [$label, $href, $ic]): ?>
+        <a href="<?= $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="side-user">
+      <strong><?= e($user['name']) ?></strong>
+      <span>Instructor</span><br>
+      <a href="<?= $root ?>/logout"><?= icon('logout') ?> Log out</a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar"><?= icon('menu') ?></button>
+      <h1><?= e($pageTitle) ?></h1>
+    </header>
+    <main class="content">
+<?php
+}
+
+function instructor_footer(): void {
+?>
+</main>
+  </div>
+</div>
+<script src="/my-app/public/js/app.js"></script>
+</body>
+</html>
+<?php
+}
+
+
+/* ------------------------------------------------------------------
+   Trainee layout (same look as the admin layout)
+------------------------------------------------------------------ */
+
+function trainee_header(string $pageTitle, string $active, string $base = '../'): void {
+    require_role('trainee', $base);
+    $user = current_user();
+    $root = '/my-app/public';
+    $nav = [
+        'dashboard'  => ['Dashboard',         $root . '/trainee',            'dashboard'],
+        'courses'    => ['Available Courses', $root . '/trainee/courses',    'book'],
+        'timetable'  => ['My Timetable',      $root . '/trainee/timetable',  'layers'],
+        'answers'    => ['My Answers',        $root . '/trainee/answers',    'edit'],
+        'transcript' => ['Transcript',        $root . '/trainee/transcript', 'certificate'],
+    ];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($pageTitle) ?> | Professional Training Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= $root ?>/css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a class="brand-lockup" href="<?= $root ?>/trainee">
+        <img src="<?= $root ?>/assets/logo-mark-light.png" alt="Professional Training Academy">
+        <span>Professional<br>Training Academy</span>
+      </a>
+    </div>
+    <nav class="side-nav" aria-label="Trainee">
+      <div class="group">Trainee portal</div>
+      <?php foreach ($nav as $key => [$label, $href, $ic]): ?>
+        <a href="<?= $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="side-user">
+      <strong><?= e($user['name']) ?></strong>
+      <span>Trainee</span><br>
+      <a href="<?= $root ?>/logout"><?= icon('logout') ?> Log out</a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar"><?= icon('menu') ?></button>
+      <h1><?= e($pageTitle) ?></h1>
+    </header>
+    <main class="content">
+<?php
+}
+
+function trainee_footer(string $base = '../'): void {
+?>
+</main>
+  </div>
+</div>
+<script src="/my-app/public/js/app.js"></script>
+</body>
+</html>
+<?php
+}
+
+
+/* ------------------------------------------------------------------
+   Shared delete-confirmation dialog (app.js wires it up)
+------------------------------------------------------------------ */
+
 function delete_dialog(string $action): void {
 ?>
 <dialog id="confirm-delete" class="dialog">
@@ -193,63 +362,5 @@ function delete_dialog(string $action): void {
     </div>
   </form>
 </dialog>
-<?php
-}
-
-function trainee_header(string $pageTitle, string $active, string $base = '../'): void {
-    require_role('trainee', $base);
-    $user = current_user();
-    $root = '/my-app/public';
-    $nav = [
-        'dashboard' => ['Dashboard',         $root . '/trainee',           'dashboard'],
-        'courses'   => ['Available Courses', $root . '/trainee/courses',   'book'],
-        'timetable' => ['Weekly Timetable',  $root . '/trainee/timetable', 'layers'],
-    ];
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($pageTitle) ?> | Professional Training Academy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= $root ?>/css/style.css">
-<link rel="stylesheet" href="<?= $root ?>/css/trainee.css?v=4">
-</head>
-<body>
-<div class="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <a class="brand-lockup" href="<?= $root ?>/trainee">
-        <img src="<?= $root ?>/assets/img/logo-mark-light.png" alt="">
-        <span>Professional<br>Training Academy</span>
-      </a>
-    </div>
-    <nav class="side-nav" aria-label="Trainee">
-      <div class="group">Trainee Portal</div>
-      <?php foreach ($nav as $key => [$label, $href, $ic]): ?>
-        <a href="<?= $href ?>" class="<?= $active === $key ? 'active' : '' ?>"><?= icon($ic) ?> <?= e($label) ?></a>
-      <?php endforeach; ?>
-    </nav>
-    <div class="side-user">
-      <strong><?= e($user['name']) ?></strong>
-      <span>Trainee</span><br>
-      <a href="<?= $root ?>/logout"><?= icon('logout') ?> Log out</a>
-    </div>
-  </aside>
-  <div class="main">
-    <main class="content">
-<?php
-}
-
-function trainee_footer(string $base = '../'): void {
-?>
-    </main>
-  </div>
-</div>
-</body>
-</html>
 <?php
 }

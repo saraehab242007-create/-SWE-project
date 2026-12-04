@@ -1,94 +1,106 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
-$base = '/my-app/public/';
-$pageTitle = 'Weekly Timetable';
-$active = 'timetable';
+/**
+ * @var array  $classes  Registered courses
+ * @var string $notice   Success message
+ * @var string $error    Error message
+ */
+$base = '../'; $pageTitle = 'My Timetable'; $active = 'timetable';
 trainee_header($pageTitle, $active, $base);
 
-function showSlot($enrolledResult, $day, $time) {
-    if (!isset($enrolledResult)) {
-        return;
+$classes = $classes ?? [];
+$notice  = $notice ?? '';
+$error   = $error ?? '';
+
+$days      = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
+$firstHour = 9;
+$lastHour  = 16;
+
+// Place each class on the grid; a 2-hour class spans two rows
+$grid    = [];
+$outside = [];
+
+foreach ($classes as $c) {
+    $start = (int) substr($c['start_time'], 0, 2);
+    $span  = $c['end_time'] ? max(1, (int) substr($c['end_time'], 0, 2) - $start) : 2;
+
+    if (!in_array($c['day_of_week'], $days, true) || $start < $firstHour || $start > $lastHour) {
+        $outside[] = $c;
+        continue;
     }
 
-    $enrolledResult->execute();
-    while ($row = $enrolledResult->fetch()) {
-        if ($row['day_of_week'] == $day && $row['start_time'] == $time) {
-            echo '<strong>' . htmlspecialchars($row['module_name']) . '</strong><br>';
-            echo '(' . htmlspecialchars($row['start_time'] . ' - ' . $row['end_time']) . ')';
+    $grid[$c['day_of_week']][$start] = ['class' => $c, 'span' => $span];
+
+    for ($k = 1; $k < $span; $k++) {
+        if (!isset($grid[$c['day_of_week']][$start + $k])) {
+            $grid[$c['day_of_week']][$start + $k] = 'skip';
         }
     }
 }
 ?>
+<?php if ($notice): ?><div class="alert alert-ok" role="status"><?= icon('check') ?><div><?= e($notice) ?></div></div><?php endif; ?>
+<?php if ($error): ?><div class="alert alert-err" role="alert"><?= icon('alert') ?><div><?= e($error) ?></div></div><?php endif; ?>
 
-<div class="banner">
-  <h1>Welcome to Professional Training Academy</h1>
+<div class="page-head">
+  <p><?= count($classes) ?> registered course(s) this week.</p>
+  <a class="btn btn-navy btn-sm" href="<?= BASE_URL ?>/trainee/courses"><?= icon('plus') ?> Enroll in a course</a>
 </div>
 
-<section id="timetable">
-  <h2>Weekly Timetable</h2>
-
-  <table class="timetable">
+<div class="table-wrap">
+  <table>
     <thead>
       <tr>
         <th>Time</th>
-        <th>Sun</th>
-        <th>Mon</th>
-        <th>Tue</th>
-        <th>Wed</th>
-        <th>Thu</th>
+        <?php foreach ($days as $d): ?><th><?= e($d) ?></th><?php endforeach; ?>
       </tr>
     </thead>
     <tbody>
+    <?php for ($h = $firstHour; $h <= $lastHour; $h++): ?>
       <tr>
-        <th>09:00</th>
-        <td><?php showSlot($enrolledResult ?? null, 'Sun', '09:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Mon', '09:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Tue', '09:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Wed', '09:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Thu', '09:00'); ?></td>
+        <th><?= sprintf('%02d:00', $h) ?></th>
+        <?php foreach ($days as $d):
+            $cell = $grid[$d][$h] ?? null;
+
+            if ($cell === 'skip') {
+                continue;
+            }
+
+            if ($cell): $c = $cell['class']; ?>
+              <td rowspan="<?= (int) $cell['span'] ?>" style="vertical-align:top">
+                <strong><?= e($c['module_code']) ?></strong><br>
+                <?= e($c['module_name']) ?><br>
+                <span class="badge gold"><?= e(time_range($c['start_time'], $c['end_time'])) ?></span>
+                <?php if (!empty($c['room_name'])): ?><br><small><?= e($c['room_name']) ?></small><?php endif; ?>
+              </td>
+            <?php else: ?>
+              <td></td>
+            <?php endif; ?>
+        <?php endforeach; ?>
       </tr>
-      <tr>
-        <th>10:00</th>
-        <td><?php showSlot($enrolledResult ?? null, 'Sun', '10:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Mon', '10:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Tue', '10:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Wed', '10:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Thu', '10:00'); ?></td>
-      </tr>
-      <tr>
-        <th>11:00</th>
-        <td><?php showSlot($enrolledResult ?? null, 'Sun', '11:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Mon', '11:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Tue', '11:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Wed', '11:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Thu', '11:00'); ?></td>
-      </tr>
-      <tr>
-        <th>12:00</th>
-        <td><?php showSlot($enrolledResult ?? null, 'Sun', '12:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Mon', '12:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Tue', '12:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Wed', '12:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Thu', '12:00'); ?></td>
-      </tr>
-      <tr>
-        <th>13:00</th>
-        <td><?php showSlot($enrolledResult ?? null, 'Sun', '13:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Mon', '13:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Tue', '13:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Wed', '13:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Thu', '13:00'); ?></td>
-      </tr>
-      <tr>
-        <th>14:00</th>
-        <td><?php showSlot($enrolledResult ?? null, 'Sun', '14:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Mon', '14:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Tue', '14:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Wed', '14:00'); ?></td>
-        <td><?php showSlot($enrolledResult ?? null, 'Thu', '14:00'); ?></td>
-      </tr>
+    <?php endfor; ?>
     </tbody>
   </table>
-</section>
+</div>
 
+<?php if ($outside): ?>
+  <section class="card">
+    <h2>Other sessions</h2>
+    <div class="table-wrap" style="border:0">
+      <table style="min-width:0">
+        <tbody>
+        <?php foreach ($outside as $c): ?>
+          <tr>
+            <td><strong><?= e($c['module_code']) ?></strong> <?= e($c['module_name']) ?></td>
+            <td><?= e($c['day_of_week'] . ' ' . time_range($c['start_time'], $c['end_time'])) ?></td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<?php endif; ?>
+
+<?php if (!$classes): ?>
+  <div class="empty"><b>No registered courses yet</b>Enroll in a course and it will appear on your timetable.</div>
+<?php endif; ?>
 <?php trainee_footer($base); ?>

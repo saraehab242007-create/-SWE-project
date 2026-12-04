@@ -1,7 +1,8 @@
 <?php
 require_once dirname(__DIR__, 3) . '/core/helpers.php';
 $base = '../';
-$pageTitle = 'Schedule Course Offering';
+$isEdit = !empty($offering);
+$pageTitle = $isEdit ? 'Edit Course Offering' : 'Schedule Course Offering';
 $active = 'offerings';
 
 $modules     = $modules ?? [];
@@ -21,7 +22,11 @@ admin_header($pageTitle, $active, $base);
 </div>
 
 <section class="card">
-  <form method="post" action="<?= BASE_URL ?>/course-offering/store">
+  <form method="post" action="<?= BASE_URL ?>/course-offering/<?= $isEdit ? 'update' : 'store' ?>">
+    <?php if ($isEdit): ?>
+      <input type="hidden" name="offering_id" value="<?= (int) $offering['offering_id'] ?>">
+    <?php endif; ?>
+
     <div class="<?= row_class($errors, 'module_id') ?>">
       <label for="module_id">Module</label>
       <select id="module_id" name="module_id" required>
@@ -89,7 +94,7 @@ admin_header($pageTitle, $active, $base);
     </div>
 
     <div class="quick">
-      <button type="submit" class="btn btn-navy btn-sm"><?= icon('check') ?> Save Offering</button>
+      <button type="submit" class="btn btn-navy btn-sm"><?= icon('check') ?> <?= $isEdit ? 'Update Offering' : 'Save Offering' ?></button>
       <a class="btn btn-ghost btn-sm" href="<?= BASE_URL ?>/course-offering">Cancel</a>
     </div>
   </form>

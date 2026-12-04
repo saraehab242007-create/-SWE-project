@@ -18,19 +18,45 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-
-  const dlg = document.getElementById('confirm-delete');
+/////
+ const dlg = document.getElementById('confirm-delete');
   if (dlg) {
+    let currentRow = null;
+    const form = dlg.querySelector('form');
+
     document.querySelectorAll('[data-delete-id]').forEach(btn => {
       btn.addEventListener('click', () => {
+        currentRow = btn.closest('tr');
         dlg.querySelector('[name="id"]').value = btn.dataset.deleteId;
         dlg.querySelector('[data-name]').textContent = btn.dataset.deleteName || 'this record';
         dlg.showModal();
       });
     });
-    dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  }
 
+    dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = form.querySelector('[name="id"]').value;
+      const url = form.getAttribute('action');
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `id=${encodeURIComponent(id)}`
+      });
+
+      const data = await res.json();
+      dlg.close();
+
+      if (data.ok && currentRow) {
+        currentRow.remove();
+      } else {
+        alert(data.message || 'Could not delete.');
+      }
+    });
+  }
+  ///////////
   const gen = document.getElementById('generate-credentials');
   if (gen) {
     gen.addEventListener('click', () => {
